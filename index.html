@@ -1550,97 +1550,173 @@
       });
     }
 
+    // Helper: Translate Roman Urdu / Urdu / Sindhi image instructions into crisp English visual edit prompts
+    async function translateToEnglishVisualPrompt(rawPrompt, photoCount) {
+      var fallbackPrompt = rawPrompt;
+      try {
+        var sys = 'Translate the user image editing instruction (which may be in Roman Urdu, Urdu, Sindhi, or English) into a clear, detailed, photorealistic English image-editing prompt. Preserve exact faces, identity, skin tone, and features of the ' + (photoCount || 1) + ' reference person(s). Output ONLY the English prompt, nothing else.';
+        if (state.groqKey) {
+          var r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + state.groqKey },
+            body: JSON.stringify({
+              model: 'llama-3.3-70b-versatile',
+              messages: [{ role: 'system', content: sys }, { role: 'user', content: rawPrompt }]
+            })
+          });
+          var d = await r.json();
+          if (d.choices && d.choices[0] && d.choices[0].message.content) {
+            return d.choices[0].message.content.trim();
+          }
+        }
+        var url = 'https://text.pollinations.ai/' + encodeURIComponent(rawPrompt) + '?model=openai-fast&system=' + encodeURIComponent(sys);
+        var r2 = await fetch(url);
+        if (r2.ok) {
+          var t2 = await r2.text();
+          if (t2 && t2.trim()) return t2.trim();
+        }
+      } catch (e) {}
+      return fallbackPrompt;
+    }
+
+    // Helper: Upload attached image DataURL to temporary public host so image-to-image APIs can read the real faces
+    async function uploadTempImageForAI(dataUrl) {
+      try {
+        var blobRes = await fetch(dataUrl);
+        var blob = await blobRes.blob();
+        var fd = new FormData();
+        fd.append('file', blob, 'photo.jpg');
+        var upRes = await fetch('https://tmpfiles.org/api/v1/upload', {
+          method: 'POST',
+          body: fd
+        });
+        var upData = await upRes.json();
+        if (upData && upData.data && upData.data.url) {
+          // Convert tmpfiles.org/12345/photo.jpg -> tmpfiles.org/dl/12345/photo.jpg for direct raw image access
+          return upData.data.url.replace('tmpfiles.org/', 'tmpfiles.org/dl/');
+        }
+      } catch (e) {}
+      return null;
+    }
+
     async function generateOrEditUnfilteredImage(prompt, attachedList) {
       var seed = Math.floor(Math.random() * 999999);
       var baseUrl = state.customImgUrl.trim() || 'https://image.pollinations.ai/prompt/';
 
-      // If user attached 1 or more photos, edit or blend/collage them seamlessly
+      // MULTI-IMAGE / SINGLE-IMAGE TRUE REFERENCE EDITING
       if (attachedList && attachedList.length > 0) {
         var count = attachedList.length;
-        var msgDiv = appendMessage('ai', 'Editing ' + count + ' attached photo(s) with prompt: "' + prompt + '"...');
-        var finalPrompt = prompt + (count > 1 ? ', seamless blend of ' + count + ' subjects together in one scene, photorealistic, high detail' : ', seamless photorealistic image edit, high detail');
-        var aiOverlayUrl = baseUrl + encodeURIComponent(finalPrompt) + '?width=1024&height=1024&seed=' + seed + '&nologo=true&safe=false';
+        var msgDiv = appendMessage('ai', '1/3: Translating prompt & uploading ' + count + ' reference photo(s)...');
 
-        // Load all attached images into local canvas composite fallback (supports 1 or multiple photos side-by-side/blended)
-        var loadedImgs = [];
-        var loadedCount = 0;
-        attachedList.forEach(function(item, idx) {
-          var im = new Image();
-          im.onload = function() {
-            loadedImgs[idx] = im;
-            loadedCount++;
-            if (loadedCount === count) {
-              var canvas = document.createElement('canvas');
-              var cellSize = 512;
-              var cols = count === 1 ? 1 : 2;
-              var rows = Math.ceil(count / cols);
-              canvas.width = count === 1 ? loadedImgs[0].width : cellSize * cols;
-              canvas.height = count === 1 ? loadedImgs[0].height : cellSize * rows;
-              var ctx = canvas.getContext('2d');
+        // Step 1: Translate Roman Urdu / Urdu / Sindhi instruction to clear English visual prompt
+        var englishEditPrompt = await translateToEnglishVisualPrompt(prompt, count);
+        var faceLockSuffix = count > 1
+          ? ', keep exact facial features and identities of all ' + count + ' people from the reference photos, natural photorealistic lighting, seamless composition'
+          : ', keep exact facial features, skin tone, and identity from the reference photo unchanged, photorealistic';
+        var fullEditPrompt = englishEditPrompt + faceLockSuffix;
 
-              var pLower = prompt.toLowerCase();
-              if (pLower.indexOf('black and white') !== -1 || pLower.indexOf('b&w') !== -1 || pLower.indexOf('grayscale') !== -1) {
-                ctx.filter = 'grayscale(100%) contrast(120%)';
-              } else if (pLower.indexOf('vintage') !== -1 || pLower.indexOf('retro') !== -1 || pLower.indexOf('sepia') !== -1) {
-                ctx.filter = 'sepia(65%) contrast(110%) brightness(105%)';
-              } else if (pLower.indexOf('bright') !== -1 || pLower.indexOf('glow') !== -1 || pLower.indexOf('beauty') !== -1) {
-                ctx.filter = 'brightness(115%) contrast(108%) saturate(118%)';
-              } else if (pLower.indexOf('dark') !== -1 || pLower.indexOf('cinematic') !== -1 || pLower.indexOf('neon') !== -1) {
-                ctx.filter = 'contrast(125%) saturate(130%) brightness(92%)';
-              } else {
-                ctx.filter = 'contrast(112%) saturate(115%)';
-              }
+        // Step 2A: If Gemini API key is set, use native Gemini multimodal image editing (supports multiple inline images directly!)
+        if (state.geminiKey) {
+          try {
+            msgDiv.firstChild.innerHTML = '2/3: Editing ' + count + ' photo(s) with Gemini Vision Image Engine...';
+            var parts = [{ text: fullEditPrompt }];
+            attachedList.forEach(function(item) {
+              var base64Data = item.dataUrl.split(',')[1];
+              parts.push({
+                inlineData: {
+                  mimeType: 'image/jpeg',
+                  data: base64Data
+                }
+              });
+            });
 
-              if (count === 1) {
-                ctx.drawImage(loadedImgs[0], 0, 0);
-              } else {
-                loadedImgs.forEach(function(pic, i) {
-                  var c = i % cols;
-                  var r = Math.floor(i / cols);
-                  ctx.drawImage(pic, c * cellSize, r * cellSize, cellSize, cellSize);
-                });
-              }
-              var instantEditedDataUrl = canvas.toDataURL('image/png');
-
-              var aiImg = new Image();
-              aiImg.crossOrigin = 'anonymous';
-              aiImg.onload = function() {
-                msgDiv.firstChild.innerHTML = 'Edited photo (' + count + ' input image' + (count > 1 ? 's' : '') + ') ready:';
+            var gemRes = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp-image-generation:generateContent?key=' + state.geminiKey, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: parts }],
+                generationConfig: { responseModalities: ['IMAGE', 'TEXT'] }
+              })
+            });
+            var gemData = await gemRes.json();
+            if (gemData.candidates && gemData.candidates[0] && gemData.candidates[0].content && gemData.candidates[0].content.parts) {
+              var imgPart = gemData.candidates[0].content.parts.find(function(p) { return p.inlineData && p.inlineData.data; });
+              if (imgPart) {
+                var outDataUrl = 'data:' + (imgPart.inlineData.mimeType || 'image/png') + ';base64,' + imgPart.inlineData.data;
+                msgDiv.firstChild.innerHTML = 'Edited photo ready (' + count + ' reference photo' + (count > 1 ? 's' : '') + '):';
                 msgDiv.insertAdjacentHTML('beforeend',
                   '<div class="media-box">' +
-                    '<img src="' + aiOverlayUrl + '" alt="Edited Photo" />' +
+                    '<img src="' + outDataUrl + '" alt="Edited Photo" />' +
                     '<div class="download-bar">' +
-                      '<span>Dost AI Multi-Photo Edit</span>' +
-                      '<a class="dl-btn" href="' + aiOverlayUrl + '" target="_blank" download="dost-edited-' + seed + '.png">⬇ Download</a>' +
+                      '<span>Dost AI Reference Edit</span>' +
+                      '<a class="dl-btn" href="' + outDataUrl + '" download="dost-edited-' + seed + '.png">⬇ Download</a>' +
                     '</div>' +
                   '</div>'
                 );
                 document.getElementById('chatContainer').scrollTop = 999999;
-              };
-              aiImg.onerror = function() {
-                msgDiv.firstChild.innerHTML = 'Edited your ' + count + ' photo(s):';
-                msgDiv.insertAdjacentHTML('beforeend',
-                  '<div class="media-box">' +
-                    '<img src="' + instantEditedDataUrl + '" alt="Edited Photo" />' +
-                    '<div class="download-bar">' +
-                      '<span>Dost Multi-Photo Edit</span>' +
-                      '<a class="dl-btn" href="' + instantEditedDataUrl + '" download="dost-edited-' + seed + '.png">⬇ Download</a>' +
-                    '</div>' +
-                  '</div>'
-                );
-                document.getElementById('chatContainer').scrollTop = 999999;
-              };
-              aiImg.src = aiOverlayUrl;
+                return;
+              }
             }
+          } catch (gemErr) {}
+        }
+
+        // Step 2B: Free Multi-Reference Image-to-Image via Pollinations Kontext / GPTImage (uploads real photos & passes &image=url1,url2)
+        msgDiv.firstChild.innerHTML = '2/3: Uploading your ' + count + ' photo(s) to AI reference engine...';
+        var uploadedUrls = [];
+        for (var u = 0; u < attachedList.length; u++) {
+          var pubUrl = await uploadTempImageForAI(attachedList[u].dataUrl);
+          if (pubUrl) uploadedUrls.push(pubUrl);
+        }
+
+        if (uploadedUrls.length > 0) {
+          msgDiv.firstChild.innerHTML = '3/3: Merging & editing your ' + uploadedUrls.length + ' photo(s)...';
+          var imageParam = encodeURIComponent(uploadedUrls.join(','));
+          var kontextUrl = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(fullEditPrompt) +
+            '?model=kontext&image=' + imageParam + '&width=1024&height=1024&seed=' + seed + '&nologo=true&safe=false';
+
+          var refImg = new Image();
+          refImg.crossOrigin = 'anonymous';
+          refImg.onload = function() {
+            msgDiv.firstChild.innerHTML = 'Edited photo (' + uploadedUrls.length + ' reference photo' + (uploadedUrls.length > 1 ? 's' : '') + ') ready:';
+            msgDiv.insertAdjacentHTML('beforeend',
+              '<div class="media-box">' +
+                '<img src="' + kontextUrl + '" alt="Edited Photo" />' +
+                '<div class="download-bar">' +
+                  '<span>Dost AI Reference Edit</span>' +
+                  '<a class="dl-btn" href="' + kontextUrl + '" target="_blank" download="dost-edited-' + seed + '.png">⬇ Download</a>' +
+                '</div>' +
+              '</div>'
+            );
+            document.getElementById('chatContainer').scrollTop = 999999;
           };
-          im.src = item.dataUrl;
-        });
+          refImg.onerror = function() {
+            // Fallback to gptimage model with same reference image URLs
+            var gptImgUrl = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(fullEditPrompt) +
+              '?model=gptimage&image=' + imageParam + '&width=1024&height=1024&seed=' + seed + '&nologo=true&safe=false';
+            msgDiv.firstChild.innerHTML = 'Edited photo ready:';
+            msgDiv.insertAdjacentHTML('beforeend',
+              '<div class="media-box">' +
+                '<img src="' + gptImgUrl + '" alt="Edited Photo" />' +
+                '<div class="download-bar">' +
+                  '<span>Dost AI Reference Edit</span>' +
+                  '<a class="dl-btn" href="' + gptImgUrl + '" target="_blank" download="dost-edited-' + seed + '.png">⬇ Download</a>' +
+                '</div>' +
+              '</div>'
+            );
+            document.getElementById('chatContainer').scrollTop = 999999;
+          };
+          refImg.src = kontextUrl;
+          return;
+        }
+
+        msgDiv.firstChild.innerHTML = 'Could not upload reference photos to server. Please check internet or add Gemini API key in Settings (⚙️) for direct multi-photo editing.';
         return;
       }
 
-      // Standard Unfiltered Text-to-Image Generation
+      // STANDARD TEXT-TO-IMAGE (Translates Roman Urdu/Urdu/Sindhi automatically)
       var msgDiv2 = appendMessage('ai', 'Generating picture: "' + prompt + '"...');
-      var imgUrl = baseUrl + encodeURIComponent(prompt) + '?width=1024&height=1024&seed=' + seed + '&nologo=true&safe=false';
+      var translatedPrompt = await translateToEnglishVisualPrompt(prompt, 0);
+      var imgUrl = baseUrl + encodeURIComponent(translatedPrompt) + '?width=1024&height=1024&seed=' + seed + '&nologo=true&safe=false';
 
       var mediaHtml = '<div class="media-box">' +
         '<img src="' + imgUrl + '" alt="Generated Image" onload="document.getElementById(\'chatContainer\').scrollTop=999999" />' +
