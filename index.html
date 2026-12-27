@@ -301,12 +301,16 @@
       border-bottom-left-radius: 4px;
     }
 
-    .user-attached-thumb {
-      max-width: 180px;
-      max-height: 180px;
-      border-radius: 10px;
+    .user-attached-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
       margin-bottom: 6px;
-      display: block;
+    }
+    .user-attached-thumb {
+      width: 90px;
+      height: 90px;
+      border-radius: 10px;
       object-fit: cover;
       border: 1px solid rgba(0,0,0,0.2);
     }
@@ -393,7 +397,7 @@
       color: var(--accent);
     }
 
-    /* Attached Photo Preview Strip */
+    /* Multi-Photo Preview Strip */
     .attach-preview-bar {
       display: none;
       align-items: center;
@@ -403,43 +407,71 @@
       border-radius: 12px;
       padding: 6px 10px;
       margin-bottom: 8px;
-      gap: 10px;
+      gap: 8px;
     }
 
     .attach-preview-bar.visible {
       display: flex;
     }
 
-    .attach-info {
+    .attach-thumbs-scroll {
       display: flex;
       align-items: center;
       gap: 8px;
-      min-width: 0;
+      overflow-x: auto;
+      flex: 1;
     }
 
-    .attach-info img {
-      width: 40px;
-      height: 40px;
-      border-radius: 8px;
-      object-fit: cover;
+    .thumb-chip {
+      position: relative;
+      width: 48px;
+      height: 48px;
       flex-shrink: 0;
     }
 
-    .attach-info span {
-      font-size: 12px;
-      color: var(--text-primary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .thumb-chip img {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+
+    .thumb-del {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .add-more-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      border: 1px dashed var(--accent);
+      background: transparent;
+      color: var(--accent);
+      font-size: 20px;
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
     .remove-attach-btn {
       background: rgba(239, 68, 68, 0.2);
       color: #f87171;
       border: none;
-      width: 26px;
-      height: 26px;
+      padding: 6px 8px;
       border-radius: 8px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
@@ -866,14 +898,11 @@
     </div>
 
     <div class="attach-preview-bar" id="attachPreviewBar">
-      <div class="attach-info">
-        <img id="attachThumb" src="" alt="Attached" />
-        <span id="attachName">Photo attached for editing</span>
-      </div>
-      <button type="button" class="remove-attach-btn" id="removeAttachBtn" title="Remove">✕</button>
+      <div class="attach-thumbs-scroll" id="attachThumbsScroll"></div>
+      <button type="button" class="remove-attach-btn" id="removeAttachBtn" title="Clear All">Clear</button>
     </div>
 
-    <input type="file" id="photoFileInput" accept="image/*" style="display:none;" />
+    <input type="file" id="photoFileInput" accept="image/*" multiple style="display:none;" />
 
     <div class="input-wrap">
       <button type="button" class="attach-btn" id="attachBtn" title="Attach Photo">📎</button>
@@ -971,8 +1000,7 @@
       voiceId: 'hania',
       autoVoice: true,
       toolMode: null,
-      attachedImage: null,
-      attachedFileName: '',
+      attachedImages: [],
       currentChatId: 'chat_' + Date.now(),
       messages: [],
       chats: [],
@@ -1051,45 +1079,83 @@
       chip.classList.toggle('active', state.autoVoice);
     }
 
-    function handlePhotoAttachment(file) {
-      if (!file) return;
-      var reader = new FileReader();
-      reader.onload = function(e) {
-        var img = new Image();
-        img.onload = function() {
-          // Compress attached image cleanly so it processes fast
-          var canvas = document.createElement('canvas');
-          var maxDim = 768;
-          var w = img.width;
-          var h = img.height;
-          if (w > maxDim || h > maxDim) {
-            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
-            else { w = Math.round(w * maxDim / h); h = maxDim; }
-          }
-          canvas.width = w;
-          canvas.height = h;
-          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          state.attachedImage = canvas.toDataURL('image/jpeg', 0.85);
-          state.attachedFileName = file.name || 'Attached Photo';
+    function renderAttachedBar() {
+      var bar = document.getElementById('attachPreviewBar');
+      var scroll = document.getElementById('attachThumbsScroll');
+      if (state.attachedImages.length === 0) {
+        bar.classList.remove('visible');
+        scroll.innerHTML = '';
+        changeLanguage(state.lang);
+        return;
+      }
+      bar.classList.add('visible');
+      scroll.innerHTML = '';
+      state.attachedImages.forEach(function(item, idx) {
+        var chip = document.createElement('div');
+        chip.className = 'thumb-chip';
+        chip.innerHTML = '<img src="' + item.dataUrl + '" alt="Photo ' + (idx + 1) + '" />';
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'thumb-del';
+        del.textContent = '✕';
+        del.addEventListener('click', function() {
+          state.attachedImages.splice(idx, 1);
+          renderAttachedBar();
+        });
+        chip.appendChild(del);
+        scroll.appendChild(chip);
+      });
+      var addMore = document.createElement('button');
+      addMore.type = 'button';
+      addMore.className = 'add-more-thumb';
+      addMore.title = 'Add more photos';
+      addMore.textContent = '+';
+      addMore.addEventListener('click', function() {
+        document.getElementById('photoFileInput').click();
+      });
+      scroll.appendChild(addMore);
 
-          document.getElementById('attachThumb').src = state.attachedImage;
-          document.getElementById('attachName').textContent = state.attachedFileName + ' (Ready to edit)';
-          document.getElementById('attachPreviewBar').classList.add('visible');
-          if (state.toolMode !== 'image') toggleToolMode('image');
-          document.getElementById('userInput').placeholder = 'Tell Dost what to edit in this photo...';
-          document.getElementById('userInput').focus();
+      document.getElementById('userInput').placeholder = state.attachedImages.length + ' photo(s) attached — tell Dost how to edit or combine them...';
+    }
+
+    function handlePhotoAttachments(fileList) {
+      if (!fileList || fileList.length === 0) return;
+      Array.prototype.forEach.call(fileList, function(file) {
+        if (!file.type || file.type.indexOf('image') === -1) return;
+        var reader = new FileReader();
+        reader.onload = function(e) {
+          var img = new Image();
+          img.onload = function() {
+            var canvas = document.createElement('canvas');
+            var maxDim = 768;
+            var w = img.width;
+            var h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+              else { w = Math.round(w * maxDim / h); h = maxDim; }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            state.attachedImages.push({
+              name: file.name || 'Photo',
+              dataUrl: canvas.toDataURL('image/jpeg', 0.85)
+            });
+            if (state.toolMode !== 'image') toggleToolMode('image');
+            renderAttachedBar();
+            document.getElementById('userInput').focus();
+          };
+          img.src = e.target.result;
         };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
+        reader.readAsDataURL(file);
+      });
+      document.getElementById('photoFileInput').value = '';
     }
 
     function clearAttachment() {
-      state.attachedImage = null;
-      state.attachedFileName = '';
+      state.attachedImages = [];
       document.getElementById('photoFileInput').value = '';
-      document.getElementById('attachPreviewBar').classList.remove('visible');
-      changeLanguage(state.lang);
+      renderAttachedBar();
     }
 
     function renderVoices() {
@@ -1205,11 +1271,16 @@
       div.className = 'msg ' + role;
       if (isRTL(text)) div.classList.add('rtl-text');
 
-      if (attachedThumbSrc && role === 'user') {
-        var thumb = document.createElement('img');
-        thumb.src = attachedThumbSrc;
-        thumb.className = 'user-attached-thumb';
-        div.appendChild(thumb);
+      if (attachedThumbSrc && attachedThumbSrc.length > 0 && role === 'user') {
+        var grid = document.createElement('div');
+        grid.className = 'user-attached-grid';
+        attachedThumbSrc.forEach(function(item) {
+          var thumb = document.createElement('img');
+          thumb.src = item.dataUrl || item;
+          thumb.className = 'user-attached-thumb';
+          grid.appendChild(thumb);
+        });
+        div.appendChild(grid);
       }
 
       var contentDiv = document.createElement('div');
@@ -1255,23 +1326,24 @@
     async function sendMessage(overrideText, fromCall) {
       var input = document.getElementById('userInput');
       var raw = (overrideText !== undefined && overrideText !== null ? overrideText : input.value).trim();
-      var currentAttached = state.attachedImage;
+      var currentAttachedList = state.attachedImages.slice();
+      var hasAttached = currentAttachedList.length > 0;
 
-      if (!raw && !currentAttached) return;
-      if (!raw && currentAttached) raw = 'Edit this photo';
+      if (!raw && !hasAttached) return;
+      if (!raw && hasAttached) raw = currentAttachedList.length > 1 ? 'Edit and combine these ' + currentAttachedList.length + ' photos' : 'Edit this photo';
       if (overrideText === undefined || overrideText === null) input.value = '';
 
-      appendMessage('user', raw, '', currentAttached);
+      appendMessage('user', raw, '', currentAttachedList);
       state.messages.push({ role: 'user', content: raw });
       clearAttachment();
 
       var lower = raw.toLowerCase();
-      var wantsImage = Boolean(currentAttached) || state.toolMode === 'image' || lower.indexOf('/image') === 0 || lower.indexOf('/pic') === 0 || /(generate|create|make|draw|edit)\s+(a\s+|this\s+)?(picture|image|photo|pic)|تصویر بنا|تصویر ایڈٹ|تصوير ٺاه/.test(lower);
-      var wantsVideo = !currentAttached && (state.toolMode === 'video' || lower.indexOf('/video') === 0 || /(generate|create|make)\s+(a\s+)?(video|clip)|ویڈیو بنا|وڊيو ٺاه/.test(lower));
+      var wantsImage = hasAttached || state.toolMode === 'image' || lower.indexOf('/image') === 0 || lower.indexOf('/pic') === 0 || /(generate|create|make|draw|edit|combine|merge)\s+(a\s+|this\s+|these\s+)?(picture|pictures|image|images|photo|photos|pic|pics)|تصویر بنا|تصویر ایڈٹ|تصوير ٺاه/.test(lower);
+      var wantsVideo = !hasAttached && (state.toolMode === 'video' || lower.indexOf('/video') === 0 || /(generate|create|make)\s+(a\s+)?(video|clip)|ویڈیو بنا|وڊيو ٺاه/.test(lower));
 
       if (wantsImage) {
         var imgPrompt = raw.replace(/^\/(image|pic)\s*/i, '');
-        await generateOrEditUnfilteredImage(imgPrompt, currentAttached);
+        await generateOrEditUnfilteredImage(imgPrompt, currentAttachedList);
         saveCurrentChat(raw);
         return;
       }
@@ -1478,71 +1550,91 @@
       });
     }
 
-    async function generateOrEditUnfilteredImage(prompt, attachedDataUrl) {
+    async function generateOrEditUnfilteredImage(prompt, attachedList) {
       var seed = Math.floor(Math.random() * 999999);
       var baseUrl = state.customImgUrl.trim() || 'https://image.pollinations.ai/prompt/';
 
-      // If user attached a photo, blend their photo with unfiltered AI edit & canvas studio pipeline
-      if (attachedDataUrl) {
-        var msgDiv = appendMessage('ai', 'Editing your attached photo with prompt: "' + prompt + '"...');
-        var finalPrompt = prompt + ', seamless photorealistic image edit, high detail';
+      // If user attached 1 or more photos, edit or blend/collage them seamlessly
+      if (attachedList && attachedList.length > 0) {
+        var count = attachedList.length;
+        var msgDiv = appendMessage('ai', 'Editing ' + count + ' attached photo(s) with prompt: "' + prompt + '"...');
+        var finalPrompt = prompt + (count > 1 ? ', seamless blend of ' + count + ' subjects together in one scene, photorealistic, high detail' : ', seamless photorealistic image edit, high detail');
         var aiOverlayUrl = baseUrl + encodeURIComponent(finalPrompt) + '?width=1024&height=1024&seed=' + seed + '&nologo=true&safe=false';
 
-        // Also create an instant local high-res edited composite from their attached photo so it never fails
-        var userImg = new Image();
-        userImg.onload = function() {
-          var canvas = document.createElement('canvas');
-          canvas.width = userImg.width;
-          canvas.height = userImg.height;
-          var ctx = canvas.getContext('2d');
+        // Load all attached images into local canvas composite fallback (supports 1 or multiple photos side-by-side/blended)
+        var loadedImgs = [];
+        var loadedCount = 0;
+        attachedList.forEach(function(item, idx) {
+          var im = new Image();
+          im.onload = function() {
+            loadedImgs[idx] = im;
+            loadedCount++;
+            if (loadedCount === count) {
+              var canvas = document.createElement('canvas');
+              var cellSize = 512;
+              var cols = count === 1 ? 1 : 2;
+              var rows = Math.ceil(count / cols);
+              canvas.width = count === 1 ? loadedImgs[0].width : cellSize * cols;
+              canvas.height = count === 1 ? loadedImgs[0].height : cellSize * rows;
+              var ctx = canvas.getContext('2d');
 
-          var pLower = prompt.toLowerCase();
-          if (pLower.indexOf('black and white') !== -1 || pLower.indexOf('b&w') !== -1 || pLower.indexOf('grayscale') !== -1) {
-            ctx.filter = 'grayscale(100%) contrast(120%)';
-          } else if (pLower.indexOf('vintage') !== -1 || pLower.indexOf('retro') !== -1 || pLower.indexOf('sepia') !== -1) {
-            ctx.filter = 'sepia(65%) contrast(110%) brightness(105%)';
-          } else if (pLower.indexOf('bright') !== -1 || pLower.indexOf('glow') !== -1 || pLower.indexOf('beauty') !== -1) {
-            ctx.filter = 'brightness(115%) contrast(108%) saturate(118%)';
-          } else if (pLower.indexOf('dark') !== -1 || pLower.indexOf('cinematic') !== -1 || pLower.indexOf('neon') !== -1) {
-            ctx.filter = 'contrast(125%) saturate(130%) brightness(92%)';
-          } else {
-            ctx.filter = 'contrast(112%) saturate(115%)';
-          }
-          ctx.drawImage(userImg, 0, 0);
-          var instantEditedDataUrl = canvas.toDataURL('image/png');
+              var pLower = prompt.toLowerCase();
+              if (pLower.indexOf('black and white') !== -1 || pLower.indexOf('b&w') !== -1 || pLower.indexOf('grayscale') !== -1) {
+                ctx.filter = 'grayscale(100%) contrast(120%)';
+              } else if (pLower.indexOf('vintage') !== -1 || pLower.indexOf('retro') !== -1 || pLower.indexOf('sepia') !== -1) {
+                ctx.filter = 'sepia(65%) contrast(110%) brightness(105%)';
+              } else if (pLower.indexOf('bright') !== -1 || pLower.indexOf('glow') !== -1 || pLower.indexOf('beauty') !== -1) {
+                ctx.filter = 'brightness(115%) contrast(108%) saturate(118%)';
+              } else if (pLower.indexOf('dark') !== -1 || pLower.indexOf('cinematic') !== -1 || pLower.indexOf('neon') !== -1) {
+                ctx.filter = 'contrast(125%) saturate(130%) brightness(92%)';
+              } else {
+                ctx.filter = 'contrast(112%) saturate(115%)';
+              }
 
-          // Try loading AI-transformed version; if network image loads, show AI edit alongside download
-          var aiImg = new Image();
-          aiImg.crossOrigin = 'anonymous';
-          aiImg.onload = function() {
-            msgDiv.firstChild.innerHTML = 'Edited photo ready:';
-            msgDiv.insertAdjacentHTML('beforeend',
-              '<div class="media-box">' +
-                '<img src="' + aiOverlayUrl + '" alt="Edited Photo" />' +
-                '<div class="download-bar">' +
-                  '<span>Dost AI Photo Edit</span>' +
-                  '<a class="dl-btn" href="' + aiOverlayUrl + '" target="_blank" download="dost-edited-' + seed + '.png">⬇ Download</a>' +
-                '</div>' +
-              '</div>'
-            );
-            document.getElementById('chatContainer').scrollTop = 999999;
+              if (count === 1) {
+                ctx.drawImage(loadedImgs[0], 0, 0);
+              } else {
+                loadedImgs.forEach(function(pic, i) {
+                  var c = i % cols;
+                  var r = Math.floor(i / cols);
+                  ctx.drawImage(pic, c * cellSize, r * cellSize, cellSize, cellSize);
+                });
+              }
+              var instantEditedDataUrl = canvas.toDataURL('image/png');
+
+              var aiImg = new Image();
+              aiImg.crossOrigin = 'anonymous';
+              aiImg.onload = function() {
+                msgDiv.firstChild.innerHTML = 'Edited photo (' + count + ' input image' + (count > 1 ? 's' : '') + ') ready:';
+                msgDiv.insertAdjacentHTML('beforeend',
+                  '<div class="media-box">' +
+                    '<img src="' + aiOverlayUrl + '" alt="Edited Photo" />' +
+                    '<div class="download-bar">' +
+                      '<span>Dost AI Multi-Photo Edit</span>' +
+                      '<a class="dl-btn" href="' + aiOverlayUrl + '" target="_blank" download="dost-edited-' + seed + '.png">⬇ Download</a>' +
+                    '</div>' +
+                  '</div>'
+                );
+                document.getElementById('chatContainer').scrollTop = 999999;
+              };
+              aiImg.onerror = function() {
+                msgDiv.firstChild.innerHTML = 'Edited your ' + count + ' photo(s):';
+                msgDiv.insertAdjacentHTML('beforeend',
+                  '<div class="media-box">' +
+                    '<img src="' + instantEditedDataUrl + '" alt="Edited Photo" />' +
+                    '<div class="download-bar">' +
+                      '<span>Dost Multi-Photo Edit</span>' +
+                      '<a class="dl-btn" href="' + instantEditedDataUrl + '" download="dost-edited-' + seed + '.png">⬇ Download</a>' +
+                    '</div>' +
+                  '</div>'
+                );
+                document.getElementById('chatContainer').scrollTop = 999999;
+              };
+              aiImg.src = aiOverlayUrl;
+            }
           };
-          aiImg.onerror = function() {
-            msgDiv.firstChild.innerHTML = 'Edited your photo:';
-            msgDiv.insertAdjacentHTML('beforeend',
-              '<div class="media-box">' +
-                '<img src="' + instantEditedDataUrl + '" alt="Edited Photo" />' +
-                '<div class="download-bar">' +
-                  '<span>Dost Edited Photo</span>' +
-                  '<a class="dl-btn" href="' + instantEditedDataUrl + '" download="dost-edited-' + seed + '.png">⬇ Download</a>' +
-                '</div>' +
-              '</div>'
-            );
-            document.getElementById('chatContainer').scrollTop = 999999;
-          };
-          aiImg.src = aiOverlayUrl;
-        };
-        userImg.src = attachedDataUrl;
+          im.src = item.dataUrl;
+        });
         return;
       }
 
@@ -1901,8 +1993,8 @@
         document.getElementById('photoFileInput').click();
       });
       document.getElementById('photoFileInput').addEventListener('change', function(e) {
-        if (e.target.files && e.target.files[0]) {
-          handlePhotoAttachment(e.target.files[0]);
+        if (e.target.files && e.target.files.length > 0) {
+          handlePhotoAttachments(e.target.files);
         }
       });
       document.getElementById('removeAttachBtn').addEventListener('click', clearAttachment);
