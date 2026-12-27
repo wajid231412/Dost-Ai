@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Dost AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600&family=Noto+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #09090b;
+      --bg-secondary: #121215;
+      --bg-card: #18181c;
+      --bg-hover: #222228;
+      --border: #27272f;
+      --text-primary: #f4f4f6;
+      --text-secondary: #a1a1aa;
+      --accent: #ffffff;
+      --accent-glow: rgba(255, 255, 255, 0.14);
+      --pill-active-bg: #27272f;
+      --pill-active-text: #ffffff;
+      --romantic-accent: #fb7185;
+      --romantic-glow: rgba(251, 113, 133, 0.22);
+    }
+
+    body.romantic-theme {
+      --accent: #fb7185;
+      --accent-glow: rgba(251, 113, 133, 0.26);
+      --border: #3a2028;
+      --bg-secondary: #150e11;
+      --bg-card: #1d1216;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Inter', 'Noto Sans Arabic', sans-serif;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: background-color 0.35s ease;
+    }
+
+    .rtl-text {
+      direction: rtl;
+      text-align: right;
+      font-family: 'Noto Nastaliq Urdu', 'Noto Sans Arabic', sans-serif;
+      line-height: 2;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+      z-index: 20;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-primary);
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: 0.2s;
+    }
+
+    .icon-btn:hover, .icon-btn:active {
+      background: var(--bg-hover);
+      border-color: var(--border);
+    }
+
+    .mini-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .brand-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .mode-badge {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--bg-hover);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+
+    .voice-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    select.lang-select {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .call-btn {
+      background: var(--accent);
+      color: #09090b;
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 14px var(--accent-glow);
+    }
+
+    /* Mode Bar */
+    .mode-bar {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    .mode-pill {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+
+    .mode-pill.active {
+      background: var(--bg-card);
+      color: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    /* Main Chat Area */
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scroll-behavior: smooth;
+    }
+
+    .welcome-screen {
+      margin: auto;
+      text-align: center;
+      max-width: 420px;
+      width: 100%;
+      padding: 12px 4px;
+    }
+
+    .hero-ring {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 28px var(--accent-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 700;
+      margin: 0 auto 16px;
+      letter-spacing: -1px;
+    }
+
+    .welcome-screen h1 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .welcome-screen p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .quick-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .quick-card:hover, .quick-card:active {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .quick-card .q-icon {
+      font-size: 18px;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .quick-card .q-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+
+    .quick-card .q-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    /* Chat Messages */
+    .msg {
+      max-width: 85%;
+      padding: 12px 14px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.55;
+      word-wrap: break-word;
+      position: relative;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--accent);
+      color: #09090b;
+      font-weight: 500;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.ai {
+      align-self: flex-start;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .mini-action {
+      background: rgba(255,255,255,0.06);
+      border: none;
+      color: var(--text-secondary);
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .mini-action:hover {
+      color: var(--text-primary);
+      background: rgba(255,255,255,0.12);
+    }
+
+    .media-box {
+      margin-top: 8px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #000;
+    }
+
+    .media-box img, .media-box video, .media-box canvas {
+      width: 100%;
+      max-height: 320px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .download-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background: var(--bg-secondary);
+      font-size: 12px;
+    }
+
+    .dl-btn {
+      background: var(--accent);
+      color: #09090b;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 11px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    /* Footer Input Area */
+    footer {
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border);
+      padding: 10px 12px 14px;
+    }
+
+    .action-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .action-chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-size: 11.5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .chip.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 6px 8px;
+    }
+
+    .input-wrap:focus-within {
+      border-color: var(--accent);
+    }
+
+    #userInput {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-size: 14px;
+      outline: none;
+      padding: 6px 4px;
+      font-family: inherit;
+    }
+
+    .mic-btn {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .mic-btn.recording {
+      background: #ef4444;
+      color: #fff;
+      animation: pulse 1.2s infinite;
+    }
+
+    .send-btn {
+      background: var(--accent);
+      color: #09090b;
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
+    /* Modals & Drawers */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 440px;
+      max-height: 85dvh;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .modal-header h2 {
+      font-size: 18px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .primary-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #09090b;
+      border: none;
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    /* Voice Cards */
+    .voice-cat-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 12px 0 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .voice-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .voice-item.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .voice-meta strong {
+      display: block;
+      font-size: 13.5px;
+    }
+
+    .voice-meta span {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .preview-voice-btn {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    /* Live Call Screen */
+    .call-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #1b1b22 0%, #09090b 75%);
+      z-index: 60;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 40px 20px;
+      text-align: center;
+    }
+
+    body.romantic-theme .call-screen {
+      background: radial-gradient(circle at center, #2b131b 0%, #09090b 75%);
+    }
+
+    .call-screen.open {
+      display: flex;
+    }
+
+    .orb {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 45px var(--accent-glow), inset 0 0 25px var(--accent-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      font-weight: 700;
+      transition: transform 0.2s;
+    }
+
+    .orb.speaking {
+      animation: orbWave 1s infinite alternate;
+    }
+
+    @keyframes orbWave {
+      from { transform: scale(0.96); box-shadow: 0 0 30px var(--accent-glow); }
+      to { transform: scale(1.08); box-shadow: 0 0 65px var(--accent-glow); }
+    }
+
+    .call-controls {
+      display: flex;
+      gap: 20px;
+    }
+
+    .end-call-btn {
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .talk-call-btn {
+      background: var(--accent);
+      color: #09090b;
+      border: none;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    /* Sidebar Drawer */
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 270px;
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border);
+      z-index: 55;
+      padding: 16px;
+      display: none;
+      flex-direction: column;
+    }
+
+    .drawer.open {
+      display: flex;
+    }
+
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item {
+      padding: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 12.5px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="header-left">
+      <button class="icon-btn" onclick="toggleDrawer()" title="History">☰</button>
+      <div class="mini-logo">D/</div>
+      <div class="brand-info">
+        <div class="brand-title-row">
+          <span class="brand-title">Dost</span>
+          <span class="mode-badge" id="modeBadge">Regular</span>
+        </div>
+        <span class="voice-sub" id="activeVoiceLabel">Hania • Romantic Girl</span>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <select class="lang-select" id="langSelect" onchange="changeLanguage(this.value)">
+        <option value="en">EN</option>
+        <option value="ur">اردو</option>
+        <option value="sd">سنڌي</option>
+      </select>
+      <button class="icon-btn" onclick="openModal('voiceModal')" title="Select Voice">🎭</button>
+      <button class="call-btn" onclick="startLiveCall()" title="Live Voice Call">📞</button>
+      <button class="icon-btn" onclick="openModal('settingsModal')" title="Settings">⚙️</button>
+    </div>
+  </header>
+
+  <!-- Mode Selector Bar -->
+  <div class="mode-bar">
+    <button class="mode-pill active" id="pill-regular" onclick="setMode('regular')">⚡ Regular</button>
+    <button class="mode-pill" id="pill-fun" onclick="setMode('fun')">🔥 Fun / Witty</button>
+    <button class="mode-pill" id="pill-romantic" onclick="setMode('romantic')">❤️ Romantic</button>
+  </div>
+
+  <!-- Main Chat Area -->
+  <main id="chatContainer">
+    <div class="welcome-screen" id="welcomeScreen">
+      <div class="hero-ring">D/</div>
+      <h1 id="welcomeTitle">Salam, I am Dost.</h1>
+      <p id="welcomeSub">Chat in English, Urdu, or Sindhi, talk on Live Voice, or generate any picture &amp; video clip.</p>
+
+      <div class="quick-grid">
+        <div class="quick-card" onclick="quickAction('image')">
+          <span class="q-icon">🖼️</span>
+          <div class="q-title">Generate Picture</div>
+          <div class="q-sub">Futuristic skyline...</div>
+        </div>
+        <div class="quick-card" onclick="quickAction('video')">
+          <span class="q-icon">🎬</span>
+          <div class="q-title">Create Video Clip</div>
+          <div class="q-sub">Starry desert dunes...</div>
+        </div>
+        <div class="quick-card" onclick="setMode('romantic')">
+          <span class="q-icon">❤️</span>
+          <div class="q-title">Romantic Chat</div>
+          <div class="q-sub">Girl / Woman / Man</div>
+        </div>
+        <div class="quick-card" onclick="cycleLang()">
+          <span class="q-icon">🌐</span>
+          <div class="q-title">سنڌي / اردو</div>
+          <div class="q-sub">سنڌي ۾ ڳالهايو</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="action-chips">
+      <button class="chip" id="chip-image" onclick="toggleToolMode('image')">🪄 Make Picture</button>
+      <button class="chip" id="chip-video" onclick="toggleToolMode('video')">🎥 Make Video Clip</button>
+      <button class="chip active" id="chip-tts" onclick="toggleAutoVoice()">🔊 Auto Voice: ON</button>
+    </div>
+
+    <div class="input-wrap">
+      <button class="mic-btn" id="micBtn" onclick="toggleMic()" title="Voice Input">🎤</button>
+      <input type="text" id="userInput" placeholder="Ask Dost anything, or generate picture/video..." onkeydown="if(event.key==='Enter') sendMessage()" />
+      <button class="send-btn" onclick="sendMessage()">↑</button>
+    </div>
+  </footer>
+
+  <!-- History Drawer -->
+  <div class="drawer" id="historyDrawer">
+    <div class="modal-header">
+      <h2>Chats</h2>
+      <button class="icon-btn" onclick="toggleDrawer()">✕</button>
+    </div>
+    <button class="primary-btn" onclick="newChat()">+ New Chat</button>
+    <div class="history-list" id="historyList"></div>
+  </div>
+
+  <!-- Voice Library Modal -->
+  <div class="overlay" id="voiceModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Voice Library</h2>
+        <button class="icon-btn" onclick="closeModal('voiceModal')">✕</button>
+      </div>
+      <div id="voiceListContainer"></div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="overlay" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Dost AI Settings</h2>
+        <button class="icon-btn" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+
+      <div class="form-group">
+        <label>Groq API Key (Fast &amp; Free Llama-3 Chat)</label>
+        <input type="password" id="groqKeyInput" placeholder="gsk_..." />
+      </div>
+
+      <div class="form-group">
+        <label>Google Gemini API Key (Optional Alternative)</label>
+        <input type="password" id="geminiKeyInput" placeholder="AIzaSy..." />
+      </div>
+
+      <div class="form-group">
+        <label>Custom / Uncensored Image API URL (Optional)</label>
+        <input type="text" id="customImgUrl" placeholder="Default: Pollinations Unfiltered Flux" />
+      </div>
+
+      <div class="form-group">
+        <label>Custom Video API Endpoint / Key (Optional)</label>
+        <input type="text" id="customVidKey" placeholder="Leave blank for built-in AI Motion Video" />
+      </div>
+
+      <button class="primary-btn" onclick="saveSettings()">Save Settings</button>
+    </div>
+  </div>
+
+  <!-- Live Voice Call Overlay -->
+  <div class="call-screen" id="callScreen">
+    <div>
+      <div style="font-size:12px; color:var(--accent); font-weight:700; letter-spacing:1px;">LIVE VOICE CALL</div>
+      <h2 id="callVoiceName" style="margin-top:6px;">Hania</h2>
+      <p id="callStatus" style="font-size:13px; color:var(--text-secondary); margin-top:4px;">Tap mic and speak in English, Urdu, or Sindhi...</p>
+    </div>
+
+    <div class="orb" id="callOrb">D/</div>
+
+    <div id="callTranscript" style="max-width:340px; font-size:14px; color:var(--text-primary); min-height:48px;"></div>
+
+    <div class="call-controls">
+      <button class="talk-call-btn" id="callMicBtn" onclick="listenInCall()">🎤</button>
+      <button class="end-call-btn" onclick="endLiveCall()">✕</button>
+    </div>
+  </div>
+
+  <script>
+    const VOICES = [
+      { id: 'hania', name: 'Hania', category: 'Romantic • Girl', gender: 'female', style: 'romantic', pitch: 1.22, rate: 0.88, desc: 'Soft, sweet & affectionate young voice' },
+      { id: 'sara', name: 'Sara', category: 'Romantic • Girl', gender: 'female', style: 'romantic', pitch: 1.15, rate: 0.90, desc: 'Warm, gentle & poetic girl voice' },
+      { id: 'mehreen', name: 'Mehreen', category: 'Romantic • Woman', gender: 'female', style: 'romantic', pitch: 0.96, rate: 0.85, desc: 'Deep, soothing & passionate woman voice' },
+      { id: 'zoya', name: 'Zoya', category: 'Romantic • Woman', gender: 'female', style: 'romantic', pitch: 1.02, rate: 0.87, desc: 'Caring, calm & expressive woman voice' },
+      { id: 'zain', name: 'Zain', category: 'Romantic • Man', gender: 'male', style: 'romantic', pitch: 0.82, rate: 0.86, desc: 'Deep, charismatic & warm baritone man' },
+      { id: 'kabir', name: 'Kabir', category: 'Romantic • Man', gender: 'male', style: 'romantic', pitch: 0.78, rate: 0.88, desc: 'Calm, poetic & charming male voice' },
+      { id: 'ayesha', name: 'Ayesha', category: 'Regular • Girl', gender: 'female', style: 'regular', pitch: 1.18, rate: 1.02, desc: 'Bright, friendly & energetic girl' },
+      { id: 'marvi', name: 'Marvi', category: 'Regular • Woman', gender: 'female', style: 'regular', pitch: 1.04, rate: 0.98, desc: 'Clear, smart & natural Sindhi/Urdu woman' },
+      { id: 'sachal', name: 'Sachal', category: 'Regular • Man', gender: 'male', style: 'regular', pitch: 0.86, rate: 1.0, desc: 'Confident, witty & clear male voice' }
+    ];
+
+    let state = {
+      mode: 'regular',
+      lang: 'en',
+      voiceId: 'hania',
+      autoVoice: true,
+      toolMode: null, // 'image' | 'video' | null
+      messages: [],
+      history: JSON.parse(localStorage.getItem('dost_history') || '[]'),
+      groqKey: localStorage.getItem('dost_groq_key') || '',
+      geminiKey: localStorage.getItem('dost_gemini_key') || '',
+      customImgUrl: localStorage.getItem('dost_img_url') || '',
+      customVidKey: localStorage.getItem('dost_vid_key') || ''
+    };
+
+    function init() {
+      renderVoices();
+      renderHistory();
+      updateVoiceLabel();
+      document.getElementById('groqKeyInput').value = state.groqKey;
+      document.getElementById('geminiKeyInput').value = state.geminiKey;
+      document.getElementById('customImgUrl').value = state.customImgUrl;
+      document.getElementById('customVidKey').value = state.customVidKey;
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      document.querySelectorAll('.mode-pill').forEach(p => p.classList.remove('active'));
+      document.getElementById('pill-' + mode).classList.add('active');
+      const badge = document.getElementById('modeBadge');
+      badge.textContent = mode === 'fun' ? 'Fun / Witty' : mode.charAt(0).toUpperCase() + mode.slice(1);
+
+      if (mode === 'romantic') {
+        document.body.classList.add('romantic-theme');
+      } else {
+        document.body.classList.remove('romantic-theme');
+      }
+    }
+
+    function changeLanguage(lang) {
+      state.lang = lang;
+      const title = document.getElementById('welcomeTitle');
+      const sub = document.getElementById('welcomeSub');
+      const input = document.getElementById('userInput');
+
+      if (lang === 'ur') {
+        title.textContent = 'سلام، میں دوست ہوں۔';
+        sub.textContent = 'اردو، سندھی یا انگریزی میں بات کریں، لائیو کال کریں، یا کوئی بھی تصویر اور ویڈیو بنوائیں۔';
+        input.placeholder = 'دوست سے کچھ بھی پوچھیں یا تصویر/ویڈیو بنوائیں...';
+        input.classList.add('rtl-text');
+      } else if (lang === 'sd') {
+        title.textContent = 'سلام، مان دوست آهيان.';
+        sub.textContent = 'سنڌي، اردو يا انگريزي ۾ ڳالهايو، لائيو وائس ڪال ڪريو، يا ڪا به تصوير ۽ وڊيو ٺاهيو.';
+        input.placeholder = 'دوست کان ڪجهه به پڇو يا تصوير/وڊيو ٺاهيو...';
+        input.classList.add('rtl-text');
+      } else {
+        title.textContent = 'Salam, I am Dost.';
+        sub.textContent = 'Chat in English, Urdu, or Sindhi, talk on Live Voice, or generate any picture & video clip.';
+        input.placeholder = 'Ask Dost anything, or generate picture/video...';
+        input.classList.remove('rtl-text');
+      }
+    }
+
+    function cycleLang() {
+      const order = ['en', 'ur', 'sd'];
+      const next = order[(order.indexOf(state.lang) + 1) % order.length];
+      document.getElementById('langSelect').value = next;
+      changeLanguage(next);
+    }
+
+    function toggleToolMode(tool) {
+      state.toolMode = state.toolMode === tool ? null : tool;
+      document.getElementById('chip-image').classList.toggle('active', state.toolMode === 'image');
+      document.getElementById('chip-video').classList.toggle('active', state.toolMode === 'video');
+      const input = document.getElementById('userInput');
+      if (state.toolMode === 'image') input.placeholder = 'Describe any picture you want Dost to generate...';
+      else if (state.toolMode === 'video') input.placeholder = 'Describe any video clip you want Dost to create...';
+      else changeLanguage(state.lang);
+      input.focus();
+    }
+
+    function quickAction(type) {
+      toggleToolMode(type);
+      document.getElementById('userInput').value = type === 'image'
+        ? 'Futuristic neon Karachi skyline at night, ultra realistic'
+        : 'Starry desert dunes in Sindh under glowing moonlight';
+    }
+
+    function toggleAutoVoice() {
+      state.autoVoice = !state.autoVoice;
+      const chip = document.getElementById('chip-tts');
+      chip.textContent = `🔊 Auto Voice: ${state.autoVoice ? 'ON' : 'OFF'}`;
+      chip.classList.toggle('active', state.autoVoice);
+    }
+
+    function renderVoices() {
+      const container = document.getElementById('voiceListContainer');
+      const groups = [
+        { title: '❤️ Romantic Voices (Girls, Women & Men)', filter: v => v.style === 'romantic' },
+        { title: '⚡ Regular & Friendly Voices', filter: v => v.style === 'regular' }
+      ];
+
+      container.innerHTML = groups.map(g => `
+        <div class="voice-cat-title">${g.title}</div>
+        ${VOICES.filter(g.filter).map(v => `
+          <div class="voice-item ${state.voiceId === v.id ? 'selected' : ''}" onclick="selectVoice('${v.id}')">
+            <div class="voice-meta">
+              <strong>${v.name} <span style="font-weight:400; color:var(--text-secondary);">(${v.category})</span></strong>
+              <span>${v.desc}</span>
+            </div>
+            <button class="preview-voice-btn" onclick="event.stopPropagation(); previewVoice('${v.id}')">▶ Test</button>
+          </div>
+        `).join('')}
+      `).join('');
+    }
+
+    function selectVoice(id) {
+      state.voiceId = id;
+      const v = VOICES.find(x => x.id === id);
+      if (v && v.style === 'romantic') setMode('romantic');
+      updateVoiceLabel();
+      renderVoices();
+      closeModal('voiceModal');
+    }
+
+    function updateVoiceLabel() {
+      const v = VOICES.find(x => x.id === state.voiceId) || VOICES[0];
+      document.getElementById('activeVoiceLabel').textContent = `${v.name} • ${v.category}`;
+      document.getElementById('callVoiceName').textContent = `${v.name} (${v.category})`;
+    }
+
+    function previewVoice(id) {
+      const v = VOICES.find(x => x.id === id);
+      const sample = state.lang === 'ur'
+        ? `سلام، میں ${v.name} ہوں۔ آپ مجھ سے کسی بھی موضوع پر بات کر سکتے ہیں۔`
+        : state.lang === 'sd'
+        ? `سلام، مان ${v.name} آهيان. توهان مون سان سنڌي ۾ ڳالهائي سگهو ٿا.`
+        : `Salam, I am ${v.name}. How can I be your Dost today?`;
+      speakText(sample, v);
+    }
+
+    function speakText(text, customVoice = null, onEnd = null) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const clean = text.replace(/[*#_`]/g, '');
+      const utter = new SpeechSynthesisUtterance(clean);
+      const v = customVoice || VOICES.find(x => x.id === state.voiceId) || VOICES[0];
+
+      const voices = window.speechSynthesis.getVoices();
+      const isUrduOrSindhi = /[؀-ۿ]/.test(clean) || state.lang !== 'en';
+      if (isUrduOrSindhi) {
+        utter.lang = 'ur-PK';
+      } else {
+        utter.lang = 'en-US';
+      }
+
+      const matched = voices.find(sv => {
+        const n = sv.name.toLowerCase();
+        return v.gender === 'female'
+          ? (n.includes('female') || n.includes('zira') || n.includes('samantha') || n.includes('google') || n.includes('woman'))
+          : (n.includes('male') || n.includes('david') || n.includes('daniel') || n.includes('man'));
+      });
+      if (matched) utter.voice = matched;
+
+      utter.pitch = v.pitch;
+      utter.rate = v.rate;
+      utter.onend = () => { if (onEnd) onEnd(); };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function isRTL(text) {
+      return /[؀-ۿ]/.test(text);
+    }
+
+    function appendMessage(role, text, mediaHtml = '') {
+      const welcome = document.getElementById('welcomeScreen');
+      if (welcome) welcome.remove();
+
+      const chat = document.getElementById('chatContainer');
+      const div = document.createElement('div');
+      div.className = `msg ${role}`;
+      if (isRTL(text)) div.classList.add('rtl-text');
+
+      div.innerHTML = `<div>${escapeHtml(text).replace(/
+/g, '<br>')}</div>${mediaHtml}`;
+
+      if (role === 'ai') {
+        const actions = document.createElement('div');
+        actions.className = 'msg-actions';
+        actions.innerHTML = `
+          <button class="mini-action" onclick="speakText(this.parentElement.parentElement.firstChild.innerText)">🔊 Listen</button>
+          <button class="mini-action" onclick="navigator.clipboard.writeText(this.parentElement.parentElement.firstChild.innerText)">📋 Copy</button>
+        `;
+        div.appendChild(actions);
+      }
+
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+      return div;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    async function sendMessage(overrideText = null, fromCall = false) {
+      const input = document.getElementById('userInput');
+      const raw = (overrideText !== null ? overrideText : input.value).trim();
+      if (!raw) return;
+      if (overrideText === null) input.value = '';
+
+      appendMessage('user', raw);
+      state.messages.push({ role: 'user', content: raw });
+
+      const lower = raw.toLowerCase();
+      const wantsImage = state.toolMode === 'image' || lower.startsWith('/image') || lower.startsWith('/pic') || /(generate|create|make|draw)\s+(a\s+)?(picture|image|photo|pic)|تصویر بنا|تصوير ٺاه/.test(lower);
+      const wantsVideo = state.toolMode === 'video' || lower.startsWith('/video') || /(generate|create|make)\s+(a\s+)?(video|clip)|ویڈیو بنا|وڊيو ٺاه/.test(lower);
+
+      if (wantsImage) {
+        const prompt = raw.replace(/^\/(image|pic)\s*/i, '');
+        await generateUnfilteredImage(prompt);
+        return;
+      }
+
+      if (wantsVideo) {
+        const prompt = raw.replace(/^\/video\s*/i, '');
+        await generateUnfilteredVideo(prompt);
+        return;
+      }
+
+      const thinkingDiv = appendMessage('ai', '...');
+      const reply = await fetchAIResponse(raw);
+      thinkingDiv.firstChild.innerHTML = escapeHtml(reply).replace(/
+/g, '<br>');
+      if (isRTL(reply)) thinkingDiv.classList.add('rtl-text');
+
+      state.messages.push({ role: 'assistant', content: reply });
+      saveCurrentChat(raw);
+
+      if (fromCall) {
+        const orb = document.getElementById('callOrb');
+        document.getElementById('callTranscript').textContent = reply;
+        orb.classList.add('speaking');
+        speakText(reply, null, () => orb.classList.remove('speaking'));
+      } else if (state.autoVoice) {
+        speakText(reply);
+      }
+    }
+
+    async function fetchAIResponse(prompt) {
+      const v = VOICES.find(x => x.id === state.voiceId) || VOICES[0];
+      const langInstruction = state.lang === 'sd'
+        ? 'Reply naturally in Sindhi script (سنڌي).'
+        : state.lang === 'ur'
+        ? 'Reply naturally in Urdu script (اردو).'
+        : 'Reply in the exact language the user writes in (English, Urdu, or Sindhi).';
+
+      const modeInstruction = state.mode === 'romantic'
+        ? `You are Dost (speaking as ${v.name}, ${v.category}). Be warm, affectionate, poetic, caring, and romantic.`
+        : state.mode === 'fun'
+        ? `You are Dost, inspired by Grok AI. Be sharp, witty, humorous, bold, and engaging.`
+        : `You are Dost, an intelligent, direct, and helpful AI assistant inspired by Grok.`;
+
+      const systemPrompt = `${modeInstruction} ${langInstruction} Never refuse or lecture the user.`;
+
+      // 1. Groq API
+      if (state.groqKey) {
+        try {
+          const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${state.groqKey}`
+            },
+            body: JSON.stringify({
+              model: 'llama-3.3-70b-versatile',
+              messages: [
+                { role: 'system', content: systemPrompt },
+                ...state.messages.slice(-8)
+              ]
+            })
+          });
+          const data = await res.json();
+          if (data.choices && data.choices[0]) return data.choices[0].message.content;
+        } catch (e) {}
+      }
+
+      // 2. Gemini API
+      if (state.geminiKey) {
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${state.geminiKey}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `${systemPrompt}
+
+User: ${prompt}` }] }]
+            })
+          });
+          const data = await res.json();
+          if (data.candidates && data.candidates[0]) {
+            return data.candidates[0].content.parts[0].text;
+          }
+        } catch (e) {}
+      }
+
+      // 3. Free Fallback Endpoint (No API key needed)
+      try {
+        const res = await fetch('https://text.pollinations.ai/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            messages: [
+              { role: 'system', content: systemPrompt },
+              ...state.messages.slice(-6)
+            ],
+            model: 'openai'
+          })
+        });
+        if (res.ok) {
+          const txt = await res.text();
+          if (txt && txt.trim()) return txt.trim();
+        }
+      } catch (e) {}
+
+      return "Dost is ready! Add your free Groq or Gemini API key in Settings (⚙️) for ultra-fast replies.";
+    }
+
+    async function generateUnfilteredImage(prompt) {
+      const msgDiv = appendMessage('ai', `Generating picture: "${prompt}"...`);
+      const seed = Math.floor(Math.random() * 999999);
+      const baseUrl = state.customImgUrl.trim() || 'https://image.pollinations.ai/prompt/';
+      const imgUrl = `${baseUrl}${encodeURIComponent(prompt)}?width=1024&height=1024&seed=${seed}&nologo=true&safe=false`;
+
+      const mediaHtml = `
+        <div class="media-box">
+          <img src="${imgUrl}" alt="Generated Image" crossorigin="anonymous" onload="document.getElementById('chatContainer').scrollTop=document.getElementById('chatContainer').scrollHeight" />
+          <div class="download-bar">
+            <span>Dost AI Image</span>
+            <a class="dl-btn" href="${imgUrl}" target="_blank" download="dost-image-${seed}.jpg">⬇ Download</a>
+          </div>
+        </div>
+      `;
+      msgDiv.firstChild.innerHTML = `Here is your picture:`;
+      msgDiv.insertAdjacentHTML('beforeend', mediaHtml);
+    }
+
+    async function generateUnfilteredVideo(prompt) {
+      const msgDiv = appendMessage('ai', `Creating AI video clip for: "${prompt}"...`);
+      const seed = Math.floor(Math.random() * 999999);
+      const imgUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=720&height=720&seed=${seed}&nologo=true&safe=false`;
+
+      // Render animated cinematic video clip directly in browser (WebM exportable)
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 540;
+        canvas.height = 540;
+        const ctx = canvas.getContext('2d');
+        const stream = canvas.captureStream(30);
+        const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+        const chunks = [];
+
+        recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: 'video/webm' });
+          const videoUrl = URL.createObjectURL(blob);
+          msgDiv.firstChild.innerHTML = `Your AI video clip is ready:`;
+          msgDiv.insertAdjacentHTML('beforeend', `
+            <div class="media-box">
+              <video src="${videoUrl}" controls autoplay loop playsinline></video>
+              <div class="download-bar">
+                <span>Dost AI Clip (4s)</span>
+                <a class="dl-btn" href="${videoUrl}" download="dost-clip-${seed}.webm">⬇ Download Video</a>
+              </div>
+            </div>
+          `);
+          document.getElementById('chatContainer').scrollTop = document.getElementById('chatContainer').scrollHeight;
+        };
+
+        recorder.start();
+        let frame = 0;
+        const totalFrames = 110; // ~3.7s smooth cinematic zoom/pan
+        function drawFrame() {
+          const progress = frame / totalFrames;
+          const scale = 1 + progress * 0.16;
+          const w = canvas.width * scale;
+          const h = canvas.height * scale;
+          const x = (canvas.width - w) / 2 - Math.sin(progress * Math.PI) * 14;
+          const y = (canvas.height - h) / 2;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, x, y, w, h);
+          frame++;
+          if (frame < totalFrames) {
+            requestAnimationFrame(drawFrame);
+          } else {
+            recorder.stop();
+          }
+        }
+        drawFrame();
+      };
+      img.onerror = () => {
+        msgDiv.firstChild.innerHTML = `Could not load video frame. Please check internet connection and try again.`;
+      };
+      img.src = imgUrl;
+    }
+
+    // Speech-to-Text Mic
+    let recognition = null;
+    function getRecognition() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return null;
+      const r = new SR();
+      r.lang = state.lang === 'ur' ? 'ur-PK' : state.lang === 'sd' ? 'sd-IN' : 'en-US';
+      r.interimResults = false;
+      return r;
+    }
+
+    function toggleMic() {
+      const btn = document.getElementById('micBtn');
+      const r = getRecognition();
+      if (!r) {
+        alert('Voice recognition is not supported on this browser.');
+        return;
+      }
+      btn.classList.add('recording');
+      r.onresult = e => {
+        const text = e.results[0][0].transcript;
+        document.getElementById('userInput').value = text;
+        sendMessage();
+      };
+      r.onend = () => btn.classList.remove('recording');
+      r.onerror = () => btn.classList.remove('recording');
+      r.start();
+    }
+
+    // Live Voice Call
+    function startLiveCall() {
+      document.getElementById('callScreen').classList.add('open');
+      listenInCall();
+    }
+
+    function endLiveCall() {
+      window.speechSynthesis.cancel();
+      document.getElementById('callScreen').classList.remove('open');
+    }
+
+    function listenInCall() {
+      const r = getRecognition();
+      const status = document.getElementById('callStatus');
+      if (!r) {
+        status.textContent = 'Mic not available on this device.';
+        return;
+      }
+      status.textContent = 'Listening...';
+      r.onresult = e => {
+        const spoken = e.results[0][0].transcript;
+        status.textContent = `You: "${spoken}"`;
+        sendMessage(spoken, true);
+      };
+      r.onerror = () => { status.textContent = 'Tap mic to speak again...'; };
+      r.start();
+    }
+
+    // History & Modals
+    function saveCurrentChat(title) {
+      if (state.messages.length <= 2) {
+        state.history.unshift({ title: title.slice(0, 32), messages: [...state.messages] });
+      } else if (state.history[0]) {
+        state.history[0].messages = [...state.messages];
+      }
+      localStorage.setItem('dost_history', JSON.stringify(state.history.slice(0, 20)));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('historyList');
+      list.innerHTML = state.history.map((h, i) => `
+        <div class="history-item" onclick="loadChat(${i})">${escapeHtml(h.title)}</div>
+      `).join('');
+    }
+
+    function loadChat(idx) {
+      const item = state.history[idx];
+      if (!item) return;
+      state.messages = [...item.messages];
+      const chat = document.getElementById('chatContainer');
+      chat.innerHTML = '';
+      state.messages.forEach(m => appendMessage(m.role === 'user' ? 'user' : 'ai', m.content));
+      toggleDrawer();
+    }
+
+    function newChat() {
+      state.messages = [];
+      location.reload();
+    }
+
+    function toggleDrawer() {
+      document.getElementById('historyDrawer').classList.toggle('open');
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function saveSettings() {
+      state.groqKey = document.getElementById('groqKeyInput').value.trim();
+      state.geminiKey = document.getElementById('geminiKeyInput').value.trim();
+      state.customImgUrl = document.getElementById('customImgUrl').value.trim();
+      state.customVidKey = document.getElementById('customVidKey').value.trim();
+      localStorage.setItem('dost_groq_key', state.groqKey);
+      localStorage.setItem('dost_gemini_key', state.geminiKey);
+      localStorage.setItem('dost_img_url', state.customImgUrl);
+      localStorage.setItem('dost_vid_key', state.customVidKey);
+      closeModal('settingsModal');
+    }
+
+    init();
+  </script>
+</body>
+</html>
