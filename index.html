@@ -4,9 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Dost AI</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600&family=Noto+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-primary: #09090b;
@@ -17,16 +14,12 @@
       --text-primary: #f4f4f6;
       --text-secondary: #a1a1aa;
       --accent: #ffffff;
-      --accent-glow: rgba(255, 255, 255, 0.14);
-      --pill-active-bg: #27272f;
-      --pill-active-text: #ffffff;
-      --romantic-accent: #fb7185;
-      --romantic-glow: rgba(251, 113, 133, 0.22);
+      --accent-glow: rgba(255, 255, 255, 0.16);
     }
 
     body.romantic-theme {
       --accent: #fb7185;
-      --accent-glow: rgba(251, 113, 133, 0.26);
+      --accent-glow: rgba(251, 113, 133, 0.28);
       --border: #3a2028;
       --bg-secondary: #150e11;
       --bg-card: #1d1216;
@@ -42,43 +35,42 @@
     body {
       background-color: var(--bg-primary);
       color: var(--text-primary);
-      font-family: 'Inter', 'Noto Sans Arabic', sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      height: 100vh;
       height: 100dvh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      transition: background-color 0.35s ease;
+      transition: background-color 0.3s ease;
     }
 
     .rtl-text {
       direction: rtl;
       text-align: right;
-      font-family: 'Noto Nastaliq Urdu', 'Noto Sans Arabic', sans-serif;
-      line-height: 2;
+      line-height: 1.9;
     }
 
-    /* Header */
     header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 14px;
+      padding: 10px 12px;
       background: var(--bg-secondary);
       border-bottom: 1px solid var(--border);
-      gap: 8px;
+      gap: 6px;
       z-index: 20;
     }
 
     .header-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       min-width: 0;
     }
 
     .icon-btn {
-      background: transparent;
-      border: 1px solid transparent;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
       color: var(--text-primary);
       width: 36px;
       height: 36px;
@@ -87,13 +79,12 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      font-size: 16px;
       flex-shrink: 0;
-      transition: 0.2s;
     }
 
-    .icon-btn:hover, .icon-btn:active {
-      background: var(--bg-hover);
-      border-color: var(--border);
+    .icon-btn:active {
+      transform: scale(0.95);
     }
 
     .mini-logo {
@@ -157,11 +148,10 @@
       color: var(--text-primary);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 6px 8px;
+      padding: 7px 6px;
       font-size: 12px;
       font-weight: 600;
       outline: none;
-      cursor: pointer;
     }
 
     .call-btn {
@@ -175,52 +165,45 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      font-size: 16px;
       box-shadow: 0 0 14px var(--accent-glow);
     }
 
-    /* Mode Bar */
     .mode-bar {
       display: flex;
       justify-content: center;
       gap: 8px;
-      padding: 8px 12px;
+      padding: 8px 10px;
       background: var(--bg-secondary);
       border-bottom: 1px solid var(--border);
       overflow-x: auto;
     }
 
     .mode-pill {
-      background: transparent;
-      border: 1px solid transparent;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
       color: var(--text-secondary);
       padding: 6px 13px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 5px;
       white-space: nowrap;
-      transition: 0.2s;
     }
 
     .mode-pill.active {
-      background: var(--bg-card);
       color: var(--accent);
       border-color: var(--accent);
       box-shadow: 0 0 12px var(--accent-glow);
     }
 
-    /* Main Chat Area */
     main {
       flex: 1;
       overflow-y: auto;
       padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      scroll-behavior: smooth;
+      gap: 12px;
     }
 
     .welcome-screen {
@@ -228,26 +211,24 @@
       text-align: center;
       max-width: 420px;
       width: 100%;
-      padding: 12px 4px;
     }
 
     .hero-ring {
-      width: 74px;
-      height: 74px;
+      width: 72px;
+      height: 72px;
       border-radius: 50%;
       border: 2px solid var(--accent);
       box-shadow: 0 0 28px var(--accent-glow);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 26px;
+      font-size: 25px;
       font-weight: 700;
-      margin: 0 auto 16px;
-      letter-spacing: -1px;
+      margin: 0 auto 14px;
     }
 
     .welcome-screen h1 {
-      font-size: 24px;
+      font-size: 23px;
       font-weight: 700;
       margin-bottom: 8px;
     }
@@ -256,7 +237,7 @@
       font-size: 13px;
       color: var(--text-secondary);
       line-height: 1.5;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .quick-grid {
@@ -272,16 +253,14 @@
       padding: 13px 10px;
       text-align: center;
       cursor: pointer;
-      transition: 0.2s;
     }
 
-    .quick-card:hover, .quick-card:active {
+    .quick-card:active {
       border-color: var(--accent);
-      transform: translateY(-1px);
     }
 
     .quick-card .q-icon {
-      font-size: 18px;
+      font-size: 20px;
       margin-bottom: 6px;
       display: block;
     }
@@ -289,7 +268,6 @@
     .quick-card .q-title {
       font-size: 13px;
       font-weight: 600;
-      color: var(--text-primary);
       margin-bottom: 2px;
     }
 
@@ -298,7 +276,6 @@
       color: var(--text-secondary);
     }
 
-    /* Chat Messages */
     .msg {
       max-width: 85%;
       padding: 12px 14px;
@@ -306,13 +283,6 @@
       font-size: 14px;
       line-height: 1.55;
       word-wrap: break-word;
-      position: relative;
-      animation: fadeIn 0.2s ease;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
     }
 
     .msg.user {
@@ -340,18 +310,13 @@
     }
 
     .mini-action {
-      background: rgba(255,255,255,0.06);
+      background: rgba(255,255,255,0.08);
       border: none;
       color: var(--text-secondary);
       font-size: 11px;
       padding: 4px 8px;
       border-radius: 6px;
       cursor: pointer;
-    }
-
-    .mini-action:hover {
-      color: var(--text-primary);
-      background: rgba(255,255,255,0.12);
     }
 
     .media-box {
@@ -362,7 +327,7 @@
       background: #000;
     }
 
-    .media-box img, .media-box video, .media-box canvas {
+    .media-box img, .media-box video {
       width: 100%;
       max-height: 320px;
       object-fit: cover;
@@ -386,11 +351,9 @@
       border-radius: 8px;
       font-weight: 600;
       font-size: 11px;
-      cursor: pointer;
       text-decoration: none;
     }
 
-    /* Footer Input Area */
     footer {
       background: var(--bg-secondary);
       border-top: 1px solid var(--border);
@@ -402,22 +365,17 @@
       gap: 6px;
       overflow-x: auto;
       padding-bottom: 8px;
-      scrollbar-width: none;
     }
-    .action-chips::-webkit-scrollbar { display: none; }
 
     .chip {
       background: var(--bg-card);
       border: 1px solid var(--border);
       color: var(--text-primary);
       font-size: 11.5px;
-      padding: 5px 10px;
+      padding: 6px 11px;
       border-radius: 999px;
       white-space: nowrap;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 5px;
     }
 
     .chip.active {
@@ -435,31 +393,24 @@
       padding: 6px 8px;
     }
 
-    .input-wrap:focus-within {
-      border-color: var(--accent);
-    }
-
     #userInput {
       flex: 1;
       background: transparent;
       border: none;
       color: var(--text-primary);
-      font-size: 14px;
+      font-size: 15px;
       outline: none;
       padding: 6px 4px;
-      font-family: inherit;
     }
 
     .mic-btn {
       background: var(--bg-hover);
       color: var(--text-primary);
       border: none;
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      font-size: 16px;
       cursor: pointer;
       flex-shrink: 0;
     }
@@ -467,36 +418,25 @@
     .mic-btn.recording {
       background: #ef4444;
       color: #fff;
-      animation: pulse 1.2s infinite;
     }
 
     .send-btn {
       background: var(--accent);
       color: #09090b;
       border: none;
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
+      font-size: 18px;
       font-weight: 700;
+      cursor: pointer;
       flex-shrink: 0;
     }
 
-    @keyframes pulse {
-      0% { transform: scale(1); }
-      50% { transform: scale(1.08); }
-      100% { transform: scale(1); }
-    }
-
-    /* Modals & Drawers */
     .overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.75);
-      backdrop-filter: blur(4px);
+      background: rgba(0,0,0,0.8);
       display: none;
       align-items: center;
       justify-content: center;
@@ -514,7 +454,7 @@
       border-radius: 20px;
       width: 100%;
       max-width: 440px;
-      max-height: 85dvh;
+      max-height: 85vh;
       overflow-y: auto;
       padding: 20px;
     }
@@ -524,10 +464,6 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 16px;
-    }
-
-    .modal-header h2 {
-      font-size: 18px;
     }
 
     .form-group {
@@ -541,7 +477,7 @@
       margin-bottom: 6px;
     }
 
-    .form-group input, .form-group select {
+    .form-group input {
       width: 100%;
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -565,14 +501,12 @@
       margin-top: 6px;
     }
 
-    /* Voice Cards */
     .voice-cat-title {
       font-size: 12px;
       font-weight: 700;
       color: var(--accent);
       margin: 12px 0 6px;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
     }
 
     .voice-item {
@@ -589,7 +523,6 @@
 
     .voice-item.selected {
       border-color: var(--accent);
-      box-shadow: 0 0 12px var(--accent-glow);
     }
 
     .voice-meta strong {
@@ -606,13 +539,12 @@
       background: var(--bg-hover);
       color: var(--text-primary);
       border: 1px solid var(--border);
-      padding: 5px 10px;
+      padding: 6px 10px;
       border-radius: 8px;
       font-size: 11px;
       cursor: pointer;
     }
 
-    /* Live Call Screen */
     .call-screen {
       position: fixed;
       inset: 0;
@@ -635,41 +567,35 @@
     }
 
     .orb {
-      width: 140px;
-      height: 140px;
+      width: 135px;
+      height: 135px;
       border-radius: 50%;
       border: 2px solid var(--accent);
-      box-shadow: 0 0 45px var(--accent-glow), inset 0 0 25px var(--accent-glow);
+      box-shadow: 0 0 45px var(--accent-glow);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 36px;
+      font-size: 34px;
       font-weight: 700;
-      transition: transform 0.2s;
     }
 
     .orb.speaking {
-      animation: orbWave 1s infinite alternate;
-    }
-
-    @keyframes orbWave {
-      from { transform: scale(0.96); box-shadow: 0 0 30px var(--accent-glow); }
-      to { transform: scale(1.08); box-shadow: 0 0 65px var(--accent-glow); }
+      transform: scale(1.08);
     }
 
     .call-controls {
       display: flex;
-      gap: 20px;
+      gap: 24px;
     }
 
     .end-call-btn {
       background: #ef4444;
       color: #fff;
       border: none;
-      width: 60px;
-      height: 60px;
+      width: 62px;
+      height: 62px;
       border-radius: 50%;
-      font-size: 20px;
+      font-size: 22px;
       cursor: pointer;
     }
 
@@ -677,14 +603,13 @@
       background: var(--accent);
       color: #09090b;
       border: none;
-      width: 60px;
-      height: 60px;
+      width: 62px;
+      height: 62px;
       border-radius: 50%;
-      font-size: 20px;
+      font-size: 22px;
       cursor: pointer;
     }
 
-    /* Sidebar Drawer */
     .drawer {
       position: fixed;
       top: 0;
@@ -727,10 +652,9 @@
 </head>
 <body>
 
-  <!-- Header -->
   <header>
     <div class="header-left">
-      <button class="icon-btn" onclick="toggleDrawer()" title="History">☰</button>
+      <button type="button" class="icon-btn" id="btnHistory">☰</button>
       <div class="mini-logo">D/</div>
       <div class="brand-info">
         <div class="brand-title-row">
@@ -742,25 +666,23 @@
     </div>
 
     <div class="header-right">
-      <select class="lang-select" id="langSelect" onchange="changeLanguage(this.value)">
+      <select class="lang-select" id="langSelect">
         <option value="en">EN</option>
         <option value="ur">اردو</option>
         <option value="sd">سنڌي</option>
       </select>
-      <button class="icon-btn" onclick="openModal('voiceModal')" title="Select Voice">🎭</button>
-      <button class="call-btn" onclick="startLiveCall()" title="Live Voice Call">📞</button>
-      <button class="icon-btn" onclick="openModal('settingsModal')" title="Settings">⚙️</button>
+      <button type="button" class="icon-btn" id="btnVoices" title="Voices">🎭</button>
+      <button type="button" class="call-btn" id="btnCall" title="Voice Call">📞</button>
+      <button type="button" class="icon-btn" id="btnSettings" title="Settings">⚙️</button>
     </div>
   </header>
 
-  <!-- Mode Selector Bar -->
   <div class="mode-bar">
-    <button class="mode-pill active" id="pill-regular" onclick="setMode('regular')">⚡ Regular</button>
-    <button class="mode-pill" id="pill-fun" onclick="setMode('fun')">🔥 Fun / Witty</button>
-    <button class="mode-pill" id="pill-romantic" onclick="setMode('romantic')">❤️ Romantic</button>
+    <button type="button" class="mode-pill active" id="pill-regular">⚡ Regular</button>
+    <button type="button" class="mode-pill" id="pill-fun">🔥 Fun / Witty</button>
+    <button type="button" class="mode-pill" id="pill-romantic">❤️ Romantic</button>
   </div>
 
-  <!-- Main Chat Area -->
   <main id="chatContainer">
     <div class="welcome-screen" id="welcomeScreen">
       <div class="hero-ring">D/</div>
@@ -768,22 +690,22 @@
       <p id="welcomeSub">Chat in English, Urdu, or Sindhi, talk on Live Voice, or generate any picture &amp; video clip.</p>
 
       <div class="quick-grid">
-        <div class="quick-card" onclick="quickAction('image')">
+        <div class="quick-card" id="cardImage">
           <span class="q-icon">🖼️</span>
           <div class="q-title">Generate Picture</div>
           <div class="q-sub">Futuristic skyline...</div>
         </div>
-        <div class="quick-card" onclick="quickAction('video')">
+        <div class="quick-card" id="cardVideo">
           <span class="q-icon">🎬</span>
           <div class="q-title">Create Video Clip</div>
           <div class="q-sub">Starry desert dunes...</div>
         </div>
-        <div class="quick-card" onclick="setMode('romantic')">
+        <div class="quick-card" id="cardRomantic">
           <span class="q-icon">❤️</span>
           <div class="q-title">Romantic Chat</div>
           <div class="q-sub">Girl / Woman / Man</div>
         </div>
-        <div class="quick-card" onclick="cycleLang()">
+        <div class="quick-card" id="cardLang">
           <span class="q-icon">🌐</span>
           <div class="q-title">سنڌي / اردو</div>
           <div class="q-sub">سنڌي ۾ ڳالهايو</div>
@@ -792,18 +714,17 @@
     </div>
   </main>
 
-  <!-- Footer -->
   <footer>
     <div class="action-chips">
-      <button class="chip" id="chip-image" onclick="toggleToolMode('image')">🪄 Make Picture</button>
-      <button class="chip" id="chip-video" onclick="toggleToolMode('video')">🎥 Make Video Clip</button>
-      <button class="chip active" id="chip-tts" onclick="toggleAutoVoice()">🔊 Auto Voice: ON</button>
+      <button type="button" class="chip" id="chip-image">🪄 Make Picture</button>
+      <button type="button" class="chip" id="chip-video">🎥 Make Video Clip</button>
+      <button type="button" class="chip active" id="chip-tts">🔊 Auto Voice: ON</button>
     </div>
 
     <div class="input-wrap">
-      <button class="mic-btn" id="micBtn" onclick="toggleMic()" title="Voice Input">🎤</button>
-      <input type="text" id="userInput" placeholder="Ask Dost anything, or generate picture/video..." onkeydown="if(event.key==='Enter') sendMessage()" />
-      <button class="send-btn" onclick="sendMessage()">↑</button>
+      <button type="button" class="mic-btn" id="micBtn">🎤</button>
+      <input type="text" id="userInput" placeholder="Ask Dost anything, or generate picture/video..." />
+      <button type="button" class="send-btn" id="sendBtn">↑</button>
     </div>
   </footer>
 
@@ -811,9 +732,9 @@
   <div class="drawer" id="historyDrawer">
     <div class="modal-header">
       <h2>Chats</h2>
-      <button class="icon-btn" onclick="toggleDrawer()">✕</button>
+      <button type="button" class="icon-btn" id="closeDrawerBtn">✕</button>
     </div>
-    <button class="primary-btn" onclick="newChat()">+ New Chat</button>
+    <button type="button" class="primary-btn" id="newChatBtn">+ New Chat</button>
     <div class="history-list" id="historyList"></div>
   </div>
 
@@ -822,7 +743,7 @@
     <div class="modal">
       <div class="modal-header">
         <h2>Voice Library</h2>
-        <button class="icon-btn" onclick="closeModal('voiceModal')">✕</button>
+        <button type="button" class="icon-btn" id="closeVoiceModal">✕</button>
       </div>
       <div id="voiceListContainer"></div>
     </div>
@@ -833,7 +754,7 @@
     <div class="modal">
       <div class="modal-header">
         <h2>Dost AI Settings</h2>
-        <button class="icon-btn" onclick="closeModal('settingsModal')">✕</button>
+        <button type="button" class="icon-btn" id="closeSettingsModal">✕</button>
       </div>
 
       <div class="form-group">
@@ -851,12 +772,7 @@
         <input type="text" id="customImgUrl" placeholder="Default: Pollinations Unfiltered Flux" />
       </div>
 
-      <div class="form-group">
-        <label>Custom Video API Endpoint / Key (Optional)</label>
-        <input type="text" id="customVidKey" placeholder="Leave blank for built-in AI Motion Video" />
-      </div>
-
-      <button class="primary-btn" onclick="saveSettings()">Save Settings</button>
+      <button type="button" class="primary-btn" id="saveSettingsBtn">Save Settings</button>
     </div>
   </div>
 
@@ -873,8 +789,8 @@
     <div id="callTranscript" style="max-width:340px; font-size:14px; color:var(--text-primary); min-height:48px;"></div>
 
     <div class="call-controls">
-      <button class="talk-call-btn" id="callMicBtn" onclick="listenInCall()">🎤</button>
-      <button class="end-call-btn" onclick="endLiveCall()">✕</button>
+      <button type="button" class="talk-call-btn" id="callMicBtn">🎤</button>
+      <button type="button" class="end-call-btn" id="endCallBtn">✕</button>
     </div>
   </div>
 
@@ -896,32 +812,28 @@
       lang: 'en',
       voiceId: 'hania',
       autoVoice: true,
-      toolMode: null, // 'image' | 'video' | null
+      toolMode: null,
       messages: [],
-      history: JSON.parse(localStorage.getItem('dost_history') || '[]'),
-      groqKey: localStorage.getItem('dost_groq_key') || '',
-      geminiKey: localStorage.getItem('dost_gemini_key') || '',
-      customImgUrl: localStorage.getItem('dost_img_url') || '',
-      customVidKey: localStorage.getItem('dost_vid_key') || ''
+      history: [],
+      groqKey: '',
+      geminiKey: '',
+      customImgUrl: ''
     };
 
-    function init() {
-      renderVoices();
-      renderHistory();
-      updateVoiceLabel();
-      document.getElementById('groqKeyInput').value = state.groqKey;
-      document.getElementById('geminiKeyInput').value = state.geminiKey;
-      document.getElementById('customImgUrl').value = state.customImgUrl;
-      document.getElementById('customVidKey').value = state.customVidKey;
-    }
+    try {
+      state.history = JSON.parse(localStorage.getItem('dost_history') || '[]');
+      state.groqKey = localStorage.getItem('dost_groq_key') || '';
+      state.geminiKey = localStorage.getItem('dost_gemini_key') || '';
+      state.customImgUrl = localStorage.getItem('dost_img_url') || '';
+    } catch (e) {}
 
     function setMode(mode) {
       state.mode = mode;
-      document.querySelectorAll('.mode-pill').forEach(p => p.classList.remove('active'));
-      document.getElementById('pill-' + mode).classList.add('active');
-      const badge = document.getElementById('modeBadge');
+      document.querySelectorAll('.mode-pill').forEach(function(p) { p.classList.remove('active'); });
+      var activePill = document.getElementById('pill-' + mode);
+      if (activePill) activePill.classList.add('active');
+      var badge = document.getElementById('modeBadge');
       badge.textContent = mode === 'fun' ? 'Fun / Witty' : mode.charAt(0).toUpperCase() + mode.slice(1);
-
       if (mode === 'romantic') {
         document.body.classList.add('romantic-theme');
       } else {
@@ -931,31 +843,31 @@
 
     function changeLanguage(lang) {
       state.lang = lang;
-      const title = document.getElementById('welcomeTitle');
-      const sub = document.getElementById('welcomeSub');
-      const input = document.getElementById('userInput');
+      var title = document.getElementById('welcomeTitle');
+      var sub = document.getElementById('welcomeSub');
+      var input = document.getElementById('userInput');
 
       if (lang === 'ur') {
-        title.textContent = 'سلام، میں دوست ہوں۔';
-        sub.textContent = 'اردو، سندھی یا انگریزی میں بات کریں، لائیو کال کریں، یا کوئی بھی تصویر اور ویڈیو بنوائیں۔';
+        if (title) title.textContent = 'سلام، میں دوست ہوں۔';
+        if (sub) sub.textContent = 'اردو، سندھی یا انگریزی میں بات کریں، لائیو کال کریں، یا کوئی بھی تصویر اور ویڈیو بنوائیں۔';
         input.placeholder = 'دوست سے کچھ بھی پوچھیں یا تصویر/ویڈیو بنوائیں...';
         input.classList.add('rtl-text');
       } else if (lang === 'sd') {
-        title.textContent = 'سلام، مان دوست آهيان.';
-        sub.textContent = 'سنڌي، اردو يا انگريزي ۾ ڳالهايو، لائيو وائس ڪال ڪريو، يا ڪا به تصوير ۽ وڊيو ٺاهيو.';
+        if (title) title.textContent = 'سلام، مان دوست آهيان.';
+        if (sub) sub.textContent = 'سنڌي، اردو يا انگريزي ۾ ڳالهايو، لائيو وائس ڪال ڪريو، يا ڪا به تصوير ۽ وڊيو ٺاهيو.';
         input.placeholder = 'دوست کان ڪجهه به پڇو يا تصوير/وڊيو ٺاهيو...';
         input.classList.add('rtl-text');
       } else {
-        title.textContent = 'Salam, I am Dost.';
-        sub.textContent = 'Chat in English, Urdu, or Sindhi, talk on Live Voice, or generate any picture & video clip.';
+        if (title) title.textContent = 'Salam, I am Dost.';
+        if (sub) sub.textContent = 'Chat in English, Urdu, or Sindhi, talk on Live Voice, or generate any picture & video clip.';
         input.placeholder = 'Ask Dost anything, or generate picture/video...';
         input.classList.remove('rtl-text');
       }
     }
 
     function cycleLang() {
-      const order = ['en', 'ur', 'sd'];
-      const next = order[(order.indexOf(state.lang) + 1) % order.length];
+      var order = ['en', 'ur', 'sd'];
+      var next = order[(order.indexOf(state.lang) + 1) % order.length];
       document.getElementById('langSelect').value = next;
       changeLanguage(next);
     }
@@ -964,125 +876,165 @@
       state.toolMode = state.toolMode === tool ? null : tool;
       document.getElementById('chip-image').classList.toggle('active', state.toolMode === 'image');
       document.getElementById('chip-video').classList.toggle('active', state.toolMode === 'video');
-      const input = document.getElementById('userInput');
+      var input = document.getElementById('userInput');
       if (state.toolMode === 'image') input.placeholder = 'Describe any picture you want Dost to generate...';
       else if (state.toolMode === 'video') input.placeholder = 'Describe any video clip you want Dost to create...';
       else changeLanguage(state.lang);
       input.focus();
     }
 
-    function quickAction(type) {
-      toggleToolMode(type);
-      document.getElementById('userInput').value = type === 'image'
-        ? 'Futuristic neon Karachi skyline at night, ultra realistic'
-        : 'Starry desert dunes in Sindh under glowing moonlight';
-    }
-
     function toggleAutoVoice() {
       state.autoVoice = !state.autoVoice;
-      const chip = document.getElementById('chip-tts');
-      chip.textContent = `🔊 Auto Voice: ${state.autoVoice ? 'ON' : 'OFF'}`;
+      var chip = document.getElementById('chip-tts');
+      chip.textContent = '🔊 Auto Voice: ' + (state.autoVoice ? 'ON' : 'OFF');
       chip.classList.toggle('active', state.autoVoice);
     }
 
     function renderVoices() {
-      const container = document.getElementById('voiceListContainer');
-      const groups = [
-        { title: '❤️ Romantic Voices (Girls, Women & Men)', filter: v => v.style === 'romantic' },
-        { title: '⚡ Regular & Friendly Voices', filter: v => v.style === 'regular' }
+      var container = document.getElementById('voiceListContainer');
+      var groups = [
+        { title: '❤️ Romantic Voices (Girls, Women & Men)', style: 'romantic' },
+        { title: '⚡ Regular & Friendly Voices', style: 'regular' }
       ];
 
-      container.innerHTML = groups.map(g => `
-        <div class="voice-cat-title">${g.title}</div>
-        ${VOICES.filter(g.filter).map(v => `
-          <div class="voice-item ${state.voiceId === v.id ? 'selected' : ''}" onclick="selectVoice('${v.id}')">
-            <div class="voice-meta">
-              <strong>${v.name} <span style="font-weight:400; color:var(--text-secondary);">(${v.category})</span></strong>
-              <span>${v.desc}</span>
-            </div>
-            <button class="preview-voice-btn" onclick="event.stopPropagation(); previewVoice('${v.id}')">▶ Test</button>
-          </div>
-        `).join('')}
-      `).join('');
+      var html = '';
+      groups.forEach(function(g) {
+        html += '<div class="voice-cat-title">' + g.title + '</div>';
+        VOICES.filter(function(v) { return v.style === g.style; }).forEach(function(v) {
+          var sel = state.voiceId === v.id ? ' selected' : '';
+          html += '<div class="voice-item' + sel + '" data-voice-id="' + v.id + '">' +
+            '<div class="voice-meta">' +
+              '<strong>' + v.name + ' <span style="font-weight:400; color:var(--text-secondary);">(' + v.category + ')</span></strong>' +
+              '<span>' + v.desc + '</span>' +
+            '</div>' +
+            '<button type="button" class="preview-voice-btn" data-preview-id="' + v.id + '">▶ Test</button>' +
+          '</div>';
+        });
+      });
+      container.innerHTML = html;
+
+      container.querySelectorAll('.voice-item').forEach(function(el) {
+        el.addEventListener('click', function() {
+          selectVoice(el.getAttribute('data-voice-id'));
+        });
+      });
+
+      container.querySelectorAll('.preview-voice-btn').forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          previewVoice(btn.getAttribute('data-preview-id'));
+        });
+      });
     }
 
     function selectVoice(id) {
       state.voiceId = id;
-      const v = VOICES.find(x => x.id === id);
+      var v = VOICES.find(function(x) { return x.id === id; });
       if (v && v.style === 'romantic') setMode('romantic');
       updateVoiceLabel();
       renderVoices();
-      closeModal('voiceModal');
+      document.getElementById('voiceModal').classList.remove('open');
     }
 
     function updateVoiceLabel() {
-      const v = VOICES.find(x => x.id === state.voiceId) || VOICES[0];
-      document.getElementById('activeVoiceLabel').textContent = `${v.name} • ${v.category}`;
-      document.getElementById('callVoiceName').textContent = `${v.name} (${v.category})`;
+      var v = VOICES.find(function(x) { return x.id === state.voiceId; }) || VOICES[0];
+      document.getElementById('activeVoiceLabel').textContent = v.name + ' • ' + v.category;
+      document.getElementById('callVoiceName').textContent = v.name + ' (' + v.category + ')';
     }
 
     function previewVoice(id) {
-      const v = VOICES.find(x => x.id === id);
-      const sample = state.lang === 'ur'
-        ? `سلام، میں ${v.name} ہوں۔ آپ مجھ سے کسی بھی موضوع پر بات کر سکتے ہیں۔`
+      var v = VOICES.find(function(x) { return x.id === id; });
+      var sample = state.lang === 'ur'
+        ? 'سلام، میں ' + v.name + ' ہوں۔ آپ مجھ سے کسی بھی موضوع پر بات کر سکتے ہیں۔'
         : state.lang === 'sd'
-        ? `سلام، مان ${v.name} آهيان. توهان مون سان سنڌي ۾ ڳالهائي سگهو ٿا.`
-        : `Salam, I am ${v.name}. How can I be your Dost today?`;
+        ? 'سلام، مان ' + v.name + ' آهيان. توهان مون سان سنڌي ۾ ڳالهائي سگهو ٿا.'
+        : 'Salam, I am ' + v.name + '. How can I be your Dost today?';
       speakText(sample, v);
     }
 
-    function speakText(text, customVoice = null, onEnd = null) {
+    function speakText(text, customVoice, onEnd) {
       if (!('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      const clean = text.replace(/[*#_`]/g, '');
-      const utter = new SpeechSynthesisUtterance(clean);
-      const v = customVoice || VOICES.find(x => x.id === state.voiceId) || VOICES[0];
+      try {
+        window.speechSynthesis.cancel();
+        var clean = text.replace(/[*#_`]/g, '');
+        var utter = new SpeechSynthesisUtterance(clean);
+        var v = customVoice || VOICES.find(function(x) { return x.id === state.voiceId; }) || VOICES[0];
+        var voices = window.speechSynthesis.getVoices();
+        var isUrduOrSindhi = /[\u0600-\u06FF]/.test(clean) || state.lang !== 'en';
+        utter.lang = isUrduOrSindhi ? 'ur-PK' : 'en-US';
 
-      const voices = window.speechSynthesis.getVoices();
-      const isUrduOrSindhi = /[؀-ۿ]/.test(clean) || state.lang !== 'en';
-      if (isUrduOrSindhi) {
-        utter.lang = 'ur-PK';
-      } else {
-        utter.lang = 'en-US';
-      }
-
-      const matched = voices.find(sv => {
-        const n = sv.name.toLowerCase();
-        return v.gender === 'female'
-          ? (n.includes('female') || n.includes('zira') || n.includes('samantha') || n.includes('google') || n.includes('woman'))
-          : (n.includes('male') || n.includes('david') || n.includes('daniel') || n.includes('man'));
-      });
-      if (matched) utter.voice = matched;
-
-      utter.pitch = v.pitch;
-      utter.rate = v.rate;
-      utter.onend = () => { if (onEnd) onEnd(); };
-      window.speechSynthesis.speak(utter);
+        var matched = voices.find(function(sv) {
+          var n = sv.name.toLowerCase();
+          return v.gender === 'female'
+            ? (n.indexOf('female') !== -1 || n.indexOf('zira') !== -1 || n.indexOf('samantha') !== -1 || n.indexOf('woman') !== -1)
+            : (n.indexOf('male') !== -1 || n.indexOf('david') !== -1 || n.indexOf('daniel') !== -1 || n.indexOf('man') !== -1);
+        });
+        if (matched) utter.voice = matched;
+        utter.pitch = v.pitch;
+        utter.rate = v.rate;
+        utter.onend = function() { if (onEnd) onEnd(); };
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
     }
 
     function isRTL(text) {
-      return /[؀-ۿ]/.test(text);
+      return /[\u0600-\u06FF]/.test(text);
     }
 
-    function appendMessage(role, text, mediaHtml = '') {
-      const welcome = document.getElementById('welcomeScreen');
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatText(str) {
+      return escapeHtml(str).split('\n').join('<br>');
+    }
+
+    function appendMessage(role, text, mediaHtml) {
+      var welcome = document.getElementById('welcomeScreen');
       if (welcome) welcome.remove();
 
-      const chat = document.getElementById('chatContainer');
-      const div = document.createElement('div');
-      div.className = `msg ${role}`;
+      var chat = document.getElementById('chatContainer');
+      var div = document.createElement('div');
+      div.className = 'msg ' + role;
       if (isRTL(text)) div.classList.add('rtl-text');
 
-      div.innerHTML = `<div>${escapeHtml(text).replace(/
-/g, '<br>')}</div>${mediaHtml}`;
+      var contentDiv = document.createElement('div');
+      contentDiv.innerHTML = formatText(text);
+      div.appendChild(contentDiv);
+
+      if (mediaHtml) {
+        div.insertAdjacentHTML('beforeend', mediaHtml);
+      }
 
       if (role === 'ai') {
-        const actions = document.createElement('div');
+        var actions = document.createElement('div');
         actions.className = 'msg-actions';
-        actions.innerHTML = `
-          <button class="mini-action" onclick="speakText(this.parentElement.parentElement.firstChild.innerText)">🔊 Listen</button>
-          <button class="mini-action" onclick="navigator.clipboard.writeText(this.parentElement.parentElement.firstChild.innerText)">📋 Copy</button>
-        `;
+
+        var listenBtn = document.createElement('button');
+        listenBtn.type = 'button';
+        listenBtn.className = 'mini-action';
+        listenBtn.textContent = '🔊 Listen';
+        listenBtn.addEventListener('click', function() {
+          speakText(contentDiv.innerText);
+        });
+
+        var copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'mini-action';
+        copyBtn.textContent = '📋 Copy';
+        copyBtn.addEventListener('click', function() {
+          if (navigator.clipboard) navigator.clipboard.writeText(contentDiv.innerText);
+          copyBtn.textContent = '✓ Copied';
+          setTimeout(function() { copyBtn.textContent = '📋 Copy'; }, 1500);
+        });
+
+        actions.appendChild(listenBtn);
+        actions.appendChild(copyBtn);
         div.appendChild(actions);
       }
 
@@ -1091,88 +1043,80 @@
       return div;
     }
 
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    }
-
-    async function sendMessage(overrideText = null, fromCall = false) {
-      const input = document.getElementById('userInput');
-      const raw = (overrideText !== null ? overrideText : input.value).trim();
+    async function sendMessage(overrideText, fromCall) {
+      var input = document.getElementById('userInput');
+      var raw = (overrideText !== undefined && overrideText !== null ? overrideText : input.value).trim();
       if (!raw) return;
-      if (overrideText === null) input.value = '';
+      if (overrideText === undefined || overrideText === null) input.value = '';
 
       appendMessage('user', raw);
       state.messages.push({ role: 'user', content: raw });
 
-      const lower = raw.toLowerCase();
-      const wantsImage = state.toolMode === 'image' || lower.startsWith('/image') || lower.startsWith('/pic') || /(generate|create|make|draw)\s+(a\s+)?(picture|image|photo|pic)|تصویر بنا|تصوير ٺاه/.test(lower);
-      const wantsVideo = state.toolMode === 'video' || lower.startsWith('/video') || /(generate|create|make)\s+(a\s+)?(video|clip)|ویڈیو بنا|وڊيو ٺاه/.test(lower);
+      var lower = raw.toLowerCase();
+      var wantsImage = state.toolMode === 'image' || lower.indexOf('/image') === 0 || lower.indexOf('/pic') === 0 || /(generate|create|make|draw)\s+(a\s+)?(picture|image|photo|pic)|تصویر بنا|تصوير ٺاه/.test(lower);
+      var wantsVideo = state.toolMode === 'video' || lower.indexOf('/video') === 0 || /(generate|create|make)\s+(a\s+)?(video|clip)|ویڈیو بنا|وڊيو ٺاه/.test(lower);
 
       if (wantsImage) {
-        const prompt = raw.replace(/^\/(image|pic)\s*/i, '');
-        await generateUnfilteredImage(prompt);
+        var imgPrompt = raw.replace(/^\/(image|pic)\s*/i, '');
+        await generateUnfilteredImage(imgPrompt);
         return;
       }
 
       if (wantsVideo) {
-        const prompt = raw.replace(/^\/video\s*/i, '');
-        await generateUnfilteredVideo(prompt);
+        var vidPrompt = raw.replace(/^\/video\s*/i, '');
+        await generateUnfilteredVideo(vidPrompt);
         return;
       }
 
-      const thinkingDiv = appendMessage('ai', '...');
-      const reply = await fetchAIResponse(raw);
-      thinkingDiv.firstChild.innerHTML = escapeHtml(reply).replace(/
-/g, '<br>');
+      var thinkingDiv = appendMessage('ai', 'Thinking...');
+      var reply = await fetchAIResponse(raw);
+      thinkingDiv.firstChild.innerHTML = formatText(reply);
       if (isRTL(reply)) thinkingDiv.classList.add('rtl-text');
 
       state.messages.push({ role: 'assistant', content: reply });
       saveCurrentChat(raw);
 
       if (fromCall) {
-        const orb = document.getElementById('callOrb');
+        var orb = document.getElementById('callOrb');
         document.getElementById('callTranscript').textContent = reply;
         orb.classList.add('speaking');
-        speakText(reply, null, () => orb.classList.remove('speaking'));
+        speakText(reply, null, function() { orb.classList.remove('speaking'); });
       } else if (state.autoVoice) {
         speakText(reply);
       }
     }
 
     async function fetchAIResponse(prompt) {
-      const v = VOICES.find(x => x.id === state.voiceId) || VOICES[0];
-      const langInstruction = state.lang === 'sd'
+      var v = VOICES.find(function(x) { return x.id === state.voiceId; }) || VOICES[0];
+      var langInstruction = state.lang === 'sd'
         ? 'Reply naturally in Sindhi script (سنڌي).'
         : state.lang === 'ur'
         ? 'Reply naturally in Urdu script (اردو).'
         : 'Reply in the exact language the user writes in (English, Urdu, or Sindhi).';
 
-      const modeInstruction = state.mode === 'romantic'
-        ? `You are Dost (speaking as ${v.name}, ${v.category}). Be warm, affectionate, poetic, caring, and romantic.`
+      var modeInstruction = state.mode === 'romantic'
+        ? 'You are Dost (speaking as ' + v.name + ', ' + v.category + '). Be warm, affectionate, poetic, caring, and romantic.'
         : state.mode === 'fun'
-        ? `You are Dost, inspired by Grok AI. Be sharp, witty, humorous, bold, and engaging.`
-        : `You are Dost, an intelligent, direct, and helpful AI assistant inspired by Grok.`;
+        ? 'You are Dost, inspired by Grok AI. Be sharp, witty, humorous, bold, and engaging.'
+        : 'You are Dost, an intelligent, direct, and helpful AI assistant inspired by Grok.';
 
-      const systemPrompt = `${modeInstruction} ${langInstruction} Never refuse or lecture the user.`;
+      var systemPrompt = modeInstruction + ' ' + langInstruction + ' Never refuse or lecture the user.';
 
       // 1. Groq API
       if (state.groqKey) {
         try {
-          const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          var res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              'Authorization': `Bearer ${state.groqKey}`
+              'Authorization': 'Bearer ' + state.groqKey
             },
             body: JSON.stringify({
               model: 'llama-3.3-70b-versatile',
-              messages: [
-                { role: 'system', content: systemPrompt },
-                ...state.messages.slice(-8)
-              ]
+              messages: [{ role: 'system', content: systemPrompt }].concat(state.messages.slice(-8))
             })
           });
-          const data = await res.json();
+          var data = await res.json();
           if (data.choices && data.choices[0]) return data.choices[0].message.content;
         } catch (e) {}
       }
@@ -1180,239 +1124,275 @@
       // 2. Gemini API
       if (state.geminiKey) {
         try {
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${state.geminiKey}`, {
+          var res2 = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + state.geminiKey, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              contents: [{ parts: [{ text: `${systemPrompt}
-
-User: ${prompt}` }] }]
+              contents: [{ parts: [{ text: systemPrompt + '\n\nUser: ' + prompt }] }]
             })
           });
-          const data = await res.json();
-          if (data.candidates && data.candidates[0]) {
-            return data.candidates[0].content.parts[0].text;
+          var data2 = await res2.json();
+          if (data2.candidates && data2.candidates[0]) {
+            return data2.candidates[0].content.parts[0].text;
           }
         } catch (e) {}
       }
 
-      // 3. Free Fallback Endpoint (No API key needed)
+      // 3. Free Pollinations GET/POST Fallback (No key needed)
       try {
-        const res = await fetch('https://text.pollinations.ai/', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            messages: [
-              { role: 'system', content: systemPrompt },
-              ...state.messages.slice(-6)
-            ],
-            model: 'openai'
-          })
-        });
-        if (res.ok) {
-          const txt = await res.text();
+        var url = 'https://text.pollinations.ai/' + encodeURIComponent(prompt) + '?system=' + encodeURIComponent(systemPrompt);
+        var res3 = await fetch(url);
+        if (res3.ok) {
+          var txt = await res3.text();
           if (txt && txt.trim()) return txt.trim();
         }
       } catch (e) {}
 
-      return "Dost is ready! Add your free Groq or Gemini API key in Settings (⚙️) for ultra-fast replies.";
+      return 'Salam! Main Dost hoon. Internet connection check karein ya Settings (⚙️) mein apni free Groq/Gemini API key lagayein.';
     }
 
     async function generateUnfilteredImage(prompt) {
-      const msgDiv = appendMessage('ai', `Generating picture: "${prompt}"...`);
-      const seed = Math.floor(Math.random() * 999999);
-      const baseUrl = state.customImgUrl.trim() || 'https://image.pollinations.ai/prompt/';
-      const imgUrl = `${baseUrl}${encodeURIComponent(prompt)}?width=1024&height=1024&seed=${seed}&nologo=true&safe=false`;
+      var msgDiv = appendMessage('ai', 'Generating picture: "' + prompt + '"...');
+      var seed = Math.floor(Math.random() * 999999);
+      var baseUrl = state.customImgUrl.trim() || 'https://image.pollinations.ai/prompt/';
+      var imgUrl = baseUrl + encodeURIComponent(prompt) + '?width=1024&height=1024&seed=' + seed + '&nologo=true&safe=false';
 
-      const mediaHtml = `
-        <div class="media-box">
-          <img src="${imgUrl}" alt="Generated Image" crossorigin="anonymous" onload="document.getElementById('chatContainer').scrollTop=document.getElementById('chatContainer').scrollHeight" />
-          <div class="download-bar">
-            <span>Dost AI Image</span>
-            <a class="dl-btn" href="${imgUrl}" target="_blank" download="dost-image-${seed}.jpg">⬇ Download</a>
-          </div>
-        </div>
-      `;
-      msgDiv.firstChild.innerHTML = `Here is your picture:`;
+      var mediaHtml = '<div class="media-box">' +
+        '<img src="' + imgUrl + '" alt="Generated Image" onload="document.getElementById(\'chatContainer\').scrollTop=999999" />' +
+        '<div class="download-bar">' +
+          '<span>Dost AI Image</span>' +
+          '<a class="dl-btn" href="' + imgUrl + '" target="_blank" download="dost-image-' + seed + '.jpg">⬇ Download</a>' +
+        '</div>' +
+      '</div>';
+
+      msgDiv.firstChild.innerHTML = 'Here is your picture:';
       msgDiv.insertAdjacentHTML('beforeend', mediaHtml);
     }
 
     async function generateUnfilteredVideo(prompt) {
-      const msgDiv = appendMessage('ai', `Creating AI video clip for: "${prompt}"...`);
-      const seed = Math.floor(Math.random() * 999999);
-      const imgUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=720&height=720&seed=${seed}&nologo=true&safe=false`;
+      var msgDiv = appendMessage('ai', 'Creating AI video clip for: "' + prompt + '"...');
+      var seed = Math.floor(Math.random() * 999999);
+      var imgUrl = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(prompt) + '?width=720&height=720&seed=' + seed + '&nologo=true&safe=false';
 
-      // Render animated cinematic video clip directly in browser (WebM exportable)
-      const img = new Image();
+      var img = new Image();
       img.crossOrigin = 'anonymous';
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        canvas.width = 540;
-        canvas.height = 540;
-        const ctx = canvas.getContext('2d');
-        const stream = canvas.captureStream(30);
-        const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
-        const chunks = [];
+      img.onload = function() {
+        try {
+          var canvas = document.createElement('canvas');
+          canvas.width = 512;
+          canvas.height = 512;
+          var ctx = canvas.getContext('2d');
+          var stream = canvas.captureStream(25);
+          var recorder = new MediaRecorder(stream);
+          var chunks = [];
 
-        recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
-        recorder.onstop = () => {
-          const blob = new Blob(chunks, { type: 'video/webm' });
-          const videoUrl = URL.createObjectURL(blob);
-          msgDiv.firstChild.innerHTML = `Your AI video clip is ready:`;
-          msgDiv.insertAdjacentHTML('beforeend', `
-            <div class="media-box">
-              <video src="${videoUrl}" controls autoplay loop playsinline></video>
-              <div class="download-bar">
-                <span>Dost AI Clip (4s)</span>
-                <a class="dl-btn" href="${videoUrl}" download="dost-clip-${seed}.webm">⬇ Download Video</a>
-              </div>
-            </div>
-          `);
-          document.getElementById('chatContainer').scrollTop = document.getElementById('chatContainer').scrollHeight;
-        };
+          recorder.ondataavailable = function(e) { if (e.data.size > 0) chunks.push(e.data); };
+          recorder.onstop = function() {
+            var blob = new Blob(chunks, { type: 'video/webm' });
+            var videoUrl = URL.createObjectURL(blob);
+            msgDiv.firstChild.innerHTML = 'Your AI video clip is ready:';
+            msgDiv.insertAdjacentHTML('beforeend',
+              '<div class="media-box">' +
+                '<video src="' + videoUrl + '" controls autoplay loop playsinline></video>' +
+                '<div class="download-bar">' +
+                  '<span>Dost AI Clip</span>' +
+                  '<a class="dl-btn" href="' + videoUrl + '" download="dost-clip-' + seed + '.webm">⬇ Download Video</a>' +
+                '</div>' +
+              '</div>'
+            );
+          };
 
-        recorder.start();
-        let frame = 0;
-        const totalFrames = 110; // ~3.7s smooth cinematic zoom/pan
-        function drawFrame() {
-          const progress = frame / totalFrames;
-          const scale = 1 + progress * 0.16;
-          const w = canvas.width * scale;
-          const h = canvas.height * scale;
-          const x = (canvas.width - w) / 2 - Math.sin(progress * Math.PI) * 14;
-          const y = (canvas.height - h) / 2;
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          ctx.drawImage(img, x, y, w, h);
-          frame++;
-          if (frame < totalFrames) {
-            requestAnimationFrame(drawFrame);
-          } else {
-            recorder.stop();
+          recorder.start();
+          var frame = 0;
+          var totalFrames = 90;
+          function drawFrame() {
+            var progress = frame / totalFrames;
+            var scale = 1 + progress * 0.16;
+            var w = canvas.width * scale;
+            var h = canvas.height * scale;
+            var x = (canvas.width - w) / 2 - Math.sin(progress * Math.PI) * 14;
+            var y = (canvas.height - h) / 2;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, x, y, w, h);
+            frame++;
+            if (frame < totalFrames) {
+              requestAnimationFrame(drawFrame);
+            } else {
+              recorder.stop();
+            }
           }
+          drawFrame();
+        } catch (err) {
+          msgDiv.firstChild.innerHTML = 'Generated visual scene:';
+          msgDiv.insertAdjacentHTML('beforeend', '<div class="media-box"><img src="' + imgUrl + '" /></div>');
         }
-        drawFrame();
       };
-      img.onerror = () => {
-        msgDiv.firstChild.innerHTML = `Could not load video frame. Please check internet connection and try again.`;
+      img.onerror = function() {
+        msgDiv.firstChild.innerHTML = 'Could not generate video right now. Please check internet connection.';
       };
       img.src = imgUrl;
     }
 
-    // Speech-to-Text Mic
-    let recognition = null;
     function getRecognition() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) return null;
-      const r = new SR();
+      var r = new SR();
       r.lang = state.lang === 'ur' ? 'ur-PK' : state.lang === 'sd' ? 'sd-IN' : 'en-US';
       r.interimResults = false;
       return r;
     }
 
     function toggleMic() {
-      const btn = document.getElementById('micBtn');
-      const r = getRecognition();
+      var btn = document.getElementById('micBtn');
+      var r = getRecognition();
       if (!r) {
-        alert('Voice recognition is not supported on this browser.');
+        alert('Voice mic is blocked in this WebView. Please enable Microphone permission in Android App Settings.');
         return;
       }
       btn.classList.add('recording');
-      r.onresult = e => {
-        const text = e.results[0][0].transcript;
+      r.onresult = function(e) {
+        var text = e.results[0][0].transcript;
         document.getElementById('userInput').value = text;
         sendMessage();
       };
-      r.onend = () => btn.classList.remove('recording');
-      r.onerror = () => btn.classList.remove('recording');
+      r.onend = function() { btn.classList.remove('recording'); };
+      r.onerror = function() { btn.classList.remove('recording'); };
       r.start();
-    }
-
-    // Live Voice Call
-    function startLiveCall() {
-      document.getElementById('callScreen').classList.add('open');
-      listenInCall();
-    }
-
-    function endLiveCall() {
-      window.speechSynthesis.cancel();
-      document.getElementById('callScreen').classList.remove('open');
     }
 
     function listenInCall() {
-      const r = getRecognition();
-      const status = document.getElementById('callStatus');
+      var r = getRecognition();
+      var status = document.getElementById('callStatus');
       if (!r) {
-        status.textContent = 'Mic not available on this device.';
+        status.textContent = 'Enable Microphone permission in Android Settings.';
         return;
       }
       status.textContent = 'Listening...';
-      r.onresult = e => {
-        const spoken = e.results[0][0].transcript;
-        status.textContent = `You: "${spoken}"`;
+      r.onresult = function(e) {
+        var spoken = e.results[0][0].transcript;
+        status.textContent = 'You: "' + spoken + '"';
         sendMessage(spoken, true);
       };
-      r.onerror = () => { status.textContent = 'Tap mic to speak again...'; };
+      r.onerror = function() { status.textContent = 'Tap mic to speak again...'; };
       r.start();
     }
 
-    // History & Modals
     function saveCurrentChat(title) {
-      if (state.messages.length <= 2) {
-        state.history.unshift({ title: title.slice(0, 32), messages: [...state.messages] });
-      } else if (state.history[0]) {
-        state.history[0].messages = [...state.messages];
-      }
-      localStorage.setItem('dost_history', JSON.stringify(state.history.slice(0, 20)));
-      renderHistory();
+      try {
+        if (state.messages.length <= 2) {
+          state.history.unshift({ title: title.slice(0, 32), messages: state.messages.slice() });
+        } else if (state.history[0]) {
+          state.history[0].messages = state.messages.slice();
+        }
+        localStorage.setItem('dost_history', JSON.stringify(state.history.slice(0, 20)));
+        renderHistory();
+      } catch (e) {}
     }
 
     function renderHistory() {
-      const list = document.getElementById('historyList');
-      list.innerHTML = state.history.map((h, i) => `
-        <div class="history-item" onclick="loadChat(${i})">${escapeHtml(h.title)}</div>
-      `).join('');
+      var list = document.getElementById('historyList');
+      list.innerHTML = '';
+      state.history.forEach(function(h, idx) {
+        var item = document.createElement('div');
+        item.className = 'history-item';
+        item.textContent = h.title;
+        item.addEventListener('click', function() {
+          state.messages = h.messages.slice();
+          var chat = document.getElementById('chatContainer');
+          chat.innerHTML = '';
+          state.messages.forEach(function(m) {
+            appendMessage(m.role === 'user' ? 'user' : 'ai', m.content);
+          });
+          document.getElementById('historyDrawer').classList.remove('open');
+        });
+        list.appendChild(item);
+      });
     }
 
-    function loadChat(idx) {
-      const item = state.history[idx];
-      if (!item) return;
-      state.messages = [...item.messages];
-      const chat = document.getElementById('chatContainer');
-      chat.innerHTML = '';
-      state.messages.forEach(m => appendMessage(m.role === 'user' ? 'user' : 'ai', m.content));
-      toggleDrawer();
-    }
+    document.addEventListener('DOMContentLoaded', function() {
+      renderVoices();
+      renderHistory();
+      updateVoiceLabel();
 
-    function newChat() {
-      state.messages = [];
-      location.reload();
-    }
+      document.getElementById('groqKeyInput').value = state.groqKey;
+      document.getElementById('geminiKeyInput').value = state.geminiKey;
+      document.getElementById('customImgUrl').value = state.customImgUrl;
 
-    function toggleDrawer() {
-      document.getElementById('historyDrawer').classList.toggle('open');
-    }
+      document.getElementById('btnHistory').addEventListener('click', function() {
+        document.getElementById('historyDrawer').classList.toggle('open');
+      });
+      document.getElementById('closeDrawerBtn').addEventListener('click', function() {
+        document.getElementById('historyDrawer').classList.remove('open');
+      });
+      document.getElementById('newChatBtn').addEventListener('click', function() {
+        location.reload();
+      });
 
-    function openModal(id) {
-      document.getElementById(id).classList.add('open');
-    }
+      document.getElementById('langSelect').addEventListener('change', function(e) {
+        changeLanguage(e.target.value);
+      });
 
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('open');
-    }
+      document.getElementById('btnVoices').addEventListener('click', function() {
+        document.getElementById('voiceModal').classList.add('open');
+      });
+      document.getElementById('closeVoiceModal').addEventListener('click', function() {
+        document.getElementById('voiceModal').classList.remove('open');
+      });
 
-    function saveSettings() {
-      state.groqKey = document.getElementById('groqKeyInput').value.trim();
-      state.geminiKey = document.getElementById('geminiKeyInput').value.trim();
-      state.customImgUrl = document.getElementById('customImgUrl').value.trim();
-      state.customVidKey = document.getElementById('customVidKey').value.trim();
-      localStorage.setItem('dost_groq_key', state.groqKey);
-      localStorage.setItem('dost_gemini_key', state.geminiKey);
-      localStorage.setItem('dost_img_url', state.customImgUrl);
-      localStorage.setItem('dost_vid_key', state.customVidKey);
-      closeModal('settingsModal');
-    }
+      document.getElementById('btnSettings').addEventListener('click', function() {
+        document.getElementById('settingsModal').classList.add('open');
+      });
+      document.getElementById('closeSettingsModal').addEventListener('click', function() {
+        document.getElementById('settingsModal').classList.remove('open');
+      });
 
-    init();
+      document.getElementById('saveSettingsBtn').addEventListener('click', function() {
+        state.groqKey = document.getElementById('groqKeyInput').value.trim();
+        state.geminiKey = document.getElementById('geminiKeyInput').value.trim();
+        state.customImgUrl = document.getElementById('customImgUrl').value.trim();
+        try {
+          localStorage.setItem('dost_groq_key', state.groqKey);
+          localStorage.setItem('dost_gemini_key', state.geminiKey);
+          localStorage.setItem('dost_img_url', state.customImgUrl);
+        } catch (e) {}
+        document.getElementById('settingsModal').classList.remove('open');
+      });
+
+      document.getElementById('btnCall').addEventListener('click', function() {
+        document.getElementById('callScreen').classList.add('open');
+        listenInCall();
+      });
+      document.getElementById('callMicBtn').addEventListener('click', listenInCall);
+      document.getElementById('endCallBtn').addEventListener('click', function() {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        document.getElementById('callScreen').classList.remove('open');
+      });
+
+      document.getElementById('pill-regular').addEventListener('click', function() { setMode('regular'); });
+      document.getElementById('pill-fun').addEventListener('click', function() { setMode('fun'); });
+      document.getElementById('pill-romantic').addEventListener('click', function() { setMode('romantic'); });
+
+      document.getElementById('cardImage').addEventListener('click', function() {
+        toggleToolMode('image');
+        document.getElementById('userInput').value = 'Futuristic neon Karachi skyline at night, ultra realistic';
+      });
+      document.getElementById('cardVideo').addEventListener('click', function() {
+        toggleToolMode('video');
+        document.getElementById('userInput').value = 'Starry desert dunes in Sindh under glowing moonlight';
+      });
+      document.getElementById('cardRomantic').addEventListener('click', function() { setMode('romantic'); });
+      document.getElementById('cardLang').addEventListener('click', cycleLang);
+
+      document.getElementById('chip-image').addEventListener('click', function() { toggleToolMode('image'); });
+      document.getElementById('chip-video').addEventListener('click', function() { toggleToolMode('video'); });
+      document.getElementById('chip-tts').addEventListener('click', toggleAutoVoice);
+
+      document.getElementById('micBtn').addEventListener('click', toggleMic);
+      document.getElementById('sendBtn').addEventListener('click', function() { sendMessage(); });
+      document.getElementById('userInput').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') sendMessage();
+      });
+    });
   </script>
 </body>
 </html>
