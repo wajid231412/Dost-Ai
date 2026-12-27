@@ -945,6 +945,11 @@
       </div>
 
       <div class="form-group">
+        <label>Pollinations API Key (Unlimited Uncensored Image &amp; Multi-Photo Edit)</label>
+        <input type="password" id="pollinationsKeyInput" placeholder="plln_... or sk_..." />
+      </div>
+
+      <div class="form-group">
         <label>Groq API Key (Ultra-Fast Real-Time Streaming Chat)</label>
         <input type="password" id="groqKeyInput" placeholder="gsk_..." />
       </div>
@@ -1004,6 +1009,7 @@
       currentChatId: 'chat_' + Date.now(),
       messages: [],
       chats: [],
+      pollinationsKey: '',
       groqKey: '',
       geminiKey: '',
       customImgUrl: ''
@@ -1011,6 +1017,7 @@
 
     try {
       state.chats = JSON.parse(localStorage.getItem('dost_recent_chats') || '[]');
+      state.pollinationsKey = localStorage.getItem('dost_pollinations_key') || '';
       state.groqKey = localStorage.getItem('dost_groq_key') || '';
       state.geminiKey = localStorage.getItem('dost_gemini_key') || '';
       state.customImgUrl = localStorage.getItem('dost_img_url') || '';
@@ -1554,7 +1561,11 @@
     async function translateToEnglishVisualPrompt(rawPrompt, photoCount) {
       var fallbackPrompt = rawPrompt;
       try {
-        var sys = 'Translate the user image editing instruction (which may be in Roman Urdu, Urdu, Sindhi, or English) into a clear, detailed, photorealistic English image-editing prompt. Preserve exact faces, identity, skin tone, and features of the ' + (photoCount || 1) + ' reference person(s). Output ONLY the English prompt, nothing else.';
+        var sys = 'Translate the user image editing instruction (which may be in Roman Urdu, Urdu, Sindhi, or English) into a clear, detailed, photorealistic English image-editing prompt. ' +
+          (photoCount > 1
+            ? 'There are ' + photoCount + ' reference images (Image 1, Image 2, etc.). Explicitly refer to the exact people from Image 1 and Image 2 and describe them together in the requested pose/scene while preserving their exact faces, hair, clothing style, and identities.'
+            : 'Preserve the exact face, identity, skin tone, and features of the person in Image 1.') +
+          ' Output ONLY the English prompt, nothing else.';
         if (state.groqKey) {
           var r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
             method: 'POST',
@@ -1579,23 +1590,55 @@
       return fallbackPrompt;
     }
 
-    // Helper: Upload attached image DataURL to temporary public host so image-to-image APIs can read the real faces
+    // Helper: Upload attached image DataURL to direct raw-file hosts (uguu.se / litterbox.catbox.moe) with no cookie/redirect wall
     async function uploadTempImageForAI(dataUrl) {
+      var blobRes = await fetch(dataUrl);
+      var blob = await blobRes.blob();
+
+      // 1. Primary: Uguu.se (returns direct raw public URL readable by all AI image servers)
       try {
-        var blobRes = await fetch(dataUrl);
-        var blob = await blobRes.blob();
-        var fd = new FormData();
-        fd.append('file', blob, 'photo.jpg');
-        var upRes = await fetch('https://tmpfiles.org/api/v1/upload', {
+        var fd1 = new FormData();
+        fd1.append('files[]', blob, 'ref.jpg');
+        var res1 = await fetch('https://uguu.se/upload', {
           method: 'POST',
-          body: fd
+          body: fd1
         });
-        var upData = await upRes.json();
-        if (upData && upData.data && upData.data.url) {
-          // Convert tmpfiles.org/12345/photo.jpg -> tmpfiles.org/dl/12345/photo.jpg for direct raw image access
-          return upData.data.url.replace('tmpfiles.org/', 'tmpfiles.org/dl/');
+        var data1 = await res1.json();
+        if (data1 && data1.success && data1.files && data1.files[0] && data1.files[0].url) {
+          return data1.files[0].url;
         }
-      } catch (e) {}
+      } catch (e1) {}
+
+      // 2. Secondary: Litterbox Catbox (1-hour direct raw link)
+      try {
+        var fd2 = new FormData();
+        fd2.append('reqtype', 'fileupload');
+        fd2.append('time', '1h');
+        fd2.append('fileToUpload', blob, 'ref.jpg');
+        var res2 = await fetch('https://litterbox.catbox.moe/resources/internals/api.php', {
+          method: 'POST',
+          body: fd2
+        });
+        var text2 = (await res2.text()).trim();
+        if (text2.indexOf('https://') === 0) {
+          return text2;
+        }
+      } catch (e2) {}
+
+      // 3. Fallback: tmpfiles.org
+      try {
+        var fd3 = new FormData();
+        fd3.append('file', blob, 'ref.jpg');
+        var res3 = await fetch('https://tmpfiles.org/api/v1/upload', {
+          method: 'POST',
+          body: fd3
+        });
+        var data3 = await res3.json();
+        if (data3 && data3.data && data3.data.url) {
+          return data3.data.url.replace('tmpfiles.org/', 'tmpfiles.org/dl/');
+        }
+      } catch (e3) {}
+
       return null;
     }
 
@@ -1606,117 +1649,78 @@
       // MULTI-IMAGE / SINGLE-IMAGE TRUE REFERENCE EDITING
       if (attachedList && attachedList.length > 0) {
         var count = attachedList.length;
-        var msgDiv = appendMessage('ai', '1/3: Translating prompt & uploading ' + count + ' reference photo(s)...');
+        var msgDiv = appendMessage('ai', '1/3: Uploading your ' + count + ' reference photo(s) to AI server...');
 
-        // Step 1: Translate Roman Urdu / Urdu / Sindhi instruction to clear English visual prompt
-        var englishEditPrompt = await translateToEnglishVisualPrompt(prompt, count);
-        var faceLockSuffix = count > 1
-          ? ', keep exact facial features and identities of all ' + count + ' people from the reference photos, natural photorealistic lighting, seamless composition'
-          : ', keep exact facial features, skin tone, and identity from the reference photo unchanged, photorealistic';
-        var fullEditPrompt = englishEditPrompt + faceLockSuffix;
-
-        // Step 2A: If Gemini API key is set, use native Gemini multimodal image editing (supports multiple inline images directly!)
-        if (state.geminiKey) {
-          try {
-            msgDiv.firstChild.innerHTML = '2/3: Editing ' + count + ' photo(s) with Gemini Vision Image Engine...';
-            var parts = [{ text: fullEditPrompt }];
-            attachedList.forEach(function(item) {
-              var base64Data = item.dataUrl.split(',')[1];
-              parts.push({
-                inlineData: {
-                  mimeType: 'image/jpeg',
-                  data: base64Data
-                }
-              });
-            });
-
-            var gemRes = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp-image-generation:generateContent?key=' + state.geminiKey, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                contents: [{ parts: parts }],
-                generationConfig: { responseModalities: ['IMAGE', 'TEXT'] }
-              })
-            });
-            var gemData = await gemRes.json();
-            if (gemData.candidates && gemData.candidates[0] && gemData.candidates[0].content && gemData.candidates[0].content.parts) {
-              var imgPart = gemData.candidates[0].content.parts.find(function(p) { return p.inlineData && p.inlineData.data; });
-              if (imgPart) {
-                var outDataUrl = 'data:' + (imgPart.inlineData.mimeType || 'image/png') + ';base64,' + imgPart.inlineData.data;
-                msgDiv.firstChild.innerHTML = 'Edited photo ready (' + count + ' reference photo' + (count > 1 ? 's' : '') + '):';
-                msgDiv.insertAdjacentHTML('beforeend',
-                  '<div class="media-box">' +
-                    '<img src="' + outDataUrl + '" alt="Edited Photo" />' +
-                    '<div class="download-bar">' +
-                      '<span>Dost AI Reference Edit</span>' +
-                      '<a class="dl-btn" href="' + outDataUrl + '" download="dost-edited-' + seed + '.png">⬇ Download</a>' +
-                    '</div>' +
-                  '</div>'
-                );
-                document.getElementById('chatContainer').scrollTop = 999999;
-                return;
-              }
-            }
-          } catch (gemErr) {}
-        }
-
-        // Step 2B: Free Multi-Reference Image-to-Image via Pollinations Kontext / GPTImage (uploads real photos & passes &image=url1,url2)
-        msgDiv.firstChild.innerHTML = '2/3: Uploading your ' + count + ' photo(s) to AI reference engine...';
+        // Upload first so we know exact image links
         var uploadedUrls = [];
         for (var u = 0; u < attachedList.length; u++) {
           var pubUrl = await uploadTempImageForAI(attachedList[u].dataUrl);
           if (pubUrl) uploadedUrls.push(pubUrl);
         }
 
-        if (uploadedUrls.length > 0) {
-          msgDiv.firstChild.innerHTML = '3/3: Merging & editing your ' + uploadedUrls.length + ' photo(s)...';
-          var imageParam = encodeURIComponent(uploadedUrls.join(','));
-          var kontextUrl = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(fullEditPrompt) +
-            '?model=kontext&image=' + imageParam + '&width=1024&height=1024&seed=' + seed + '&nologo=true&safe=false';
-
-          var refImg = new Image();
-          refImg.crossOrigin = 'anonymous';
-          refImg.onload = function() {
-            msgDiv.firstChild.innerHTML = 'Edited photo (' + uploadedUrls.length + ' reference photo' + (uploadedUrls.length > 1 ? 's' : '') + ') ready:';
-            msgDiv.insertAdjacentHTML('beforeend',
-              '<div class="media-box">' +
-                '<img src="' + kontextUrl + '" alt="Edited Photo" />' +
-                '<div class="download-bar">' +
-                  '<span>Dost AI Reference Edit</span>' +
-                  '<a class="dl-btn" href="' + kontextUrl + '" target="_blank" download="dost-edited-' + seed + '.png">⬇ Download</a>' +
-                '</div>' +
-              '</div>'
-            );
-            document.getElementById('chatContainer').scrollTop = 999999;
-          };
-          refImg.onerror = function() {
-            // Fallback to gptimage model with same reference image URLs
-            var gptImgUrl = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(fullEditPrompt) +
-              '?model=gptimage&image=' + imageParam + '&width=1024&height=1024&seed=' + seed + '&nologo=true&safe=false';
-            msgDiv.firstChild.innerHTML = 'Edited photo ready:';
-            msgDiv.insertAdjacentHTML('beforeend',
-              '<div class="media-box">' +
-                '<img src="' + gptImgUrl + '" alt="Edited Photo" />' +
-                '<div class="download-bar">' +
-                  '<span>Dost AI Reference Edit</span>' +
-                  '<a class="dl-btn" href="' + gptImgUrl + '" target="_blank" download="dost-edited-' + seed + '.png">⬇ Download</a>' +
-                '</div>' +
-              '</div>'
-            );
-            document.getElementById('chatContainer').scrollTop = 999999;
-          };
-          refImg.src = kontextUrl;
+        if (uploadedUrls.length === 0) {
+          msgDiv.firstChild.innerHTML = 'Photo upload failed. Please check your internet connection and try again.';
           return;
         }
 
-        msgDiv.firstChild.innerHTML = 'Could not upload reference photos to server. Please check internet or add Gemini API key in Settings (⚙️) for direct multi-photo editing.';
+        msgDiv.firstChild.innerHTML = '2/3: Preparing exact face-preserving edit prompt...';
+        var englishEditPrompt = await translateToEnglishVisualPrompt(prompt, uploadedUrls.length);
+        var faceLockSuffix = uploadedUrls.length > 1
+          ? ', combining the exact person from image 1 and the exact person from image 2 together in one realistic photograph, preserving both faces accurately, natural lighting, high resolution'
+          : ', keeping the exact face and identity from image 1 unchanged, photorealistic, high detail';
+        var fullEditPrompt = englishEditPrompt + faceLockSuffix;
+
+        msgDiv.firstChild.innerHTML = '3/3: Generating edited photo from your ' + uploadedUrls.length + ' reference image(s)...';
+        var imageParam = encodeURIComponent(uploadedUrls.join(','));
+        var keyQuery = state.pollinationsKey ? ('&key=' + encodeURIComponent(state.pollinationsKey)) : '';
+        var editHost = state.pollinationsKey ? 'https://gen.pollinations.ai/image/' : 'https://image.pollinations.ai/prompt/';
+
+        // Use seedream for multi-image reference blending (best face consistency across 2+ images), kontext for single image
+        var primaryModel = uploadedUrls.length > 1 ? 'seedream' : 'kontext';
+        var primaryUrl = editHost + encodeURIComponent(fullEditPrompt) +
+          '?model=' + primaryModel + '&image=' + imageParam + '&width=1024&height=1024&seed=' + seed + '&nologo=true&safe=false' + keyQuery;
+
+        var refImg = new Image();
+        refImg.crossOrigin = 'anonymous';
+        refImg.onload = function() {
+          msgDiv.firstChild.innerHTML = 'Edited photo (' + uploadedUrls.length + ' reference photo' + (uploadedUrls.length > 1 ? 's' : '') + ') ready:';
+          msgDiv.insertAdjacentHTML('beforeend',
+            '<div class="media-box">' +
+              '<img src="' + primaryUrl + '" alt="Edited Photo" />' +
+              '<div class="download-bar">' +
+                '<span>Dost AI Reference Edit</span>' +
+                '<a class="dl-btn" href="' + primaryUrl + '" target="_blank" download="dost-edited-' + seed + '.png">⬇ Download</a>' +
+              '</div>' +
+            '</div>'
+          );
+          document.getElementById('chatContainer').scrollTop = 999999;
+        };
+        refImg.onerror = function() {
+          // Fallback to gptimage with exact same reference URLs
+          var fallbackUrl = editHost + encodeURIComponent(fullEditPrompt) +
+            '?model=gptimage&image=' + imageParam + '&width=1024&height=1024&seed=' + seed + '&nologo=true&safe=false' + keyQuery;
+          msgDiv.firstChild.innerHTML = 'Edited photo ready:';
+          msgDiv.insertAdjacentHTML('beforeend',
+            '<div class="media-box">' +
+              '<img src="' + fallbackUrl + '" alt="Edited Photo" />' +
+              '<div class="download-bar">' +
+                '<span>Dost AI Reference Edit</span>' +
+                '<a class="dl-btn" href="' + fallbackUrl + '" target="_blank" download="dost-edited-' + seed + '.png">⬇ Download</a>' +
+              '</div>' +
+            '</div>'
+          );
+          document.getElementById('chatContainer').scrollTop = 999999;
+        };
+        refImg.src = primaryUrl;
         return;
       }
 
       // STANDARD TEXT-TO-IMAGE (Translates Roman Urdu/Urdu/Sindhi automatically)
       var msgDiv2 = appendMessage('ai', 'Generating picture: "' + prompt + '"...');
       var translatedPrompt = await translateToEnglishVisualPrompt(prompt, 0);
-      var imgUrl = baseUrl + encodeURIComponent(translatedPrompt) + '?width=1024&height=1024&seed=' + seed + '&nologo=true&safe=false';
+      var keyQuery2 = state.pollinationsKey ? ('&key=' + encodeURIComponent(state.pollinationsKey)) : '';
+      var genHost = state.customImgUrl.trim() || (state.pollinationsKey ? 'https://gen.pollinations.ai/image/' : 'https://image.pollinations.ai/prompt/');
+      var imgUrl = genHost + encodeURIComponent(translatedPrompt) + '?width=1024&height=1024&seed=' + seed + '&nologo=true&safe=false' + keyQuery2;
 
       var mediaHtml = '<div class="media-box">' +
         '<img src="' + imgUrl + '" alt="Generated Image" onload="document.getElementById(\'chatContainer\').scrollTop=999999" />' +
@@ -1994,6 +1998,7 @@
       renderHistory();
       updateVoiceLabel();
 
+      document.getElementById('pollinationsKeyInput').value = state.pollinationsKey;
       document.getElementById('groqKeyInput').value = state.groqKey;
       document.getElementById('geminiKeyInput').value = state.geminiKey;
       document.getElementById('customImgUrl').value = state.customImgUrl;
@@ -2025,10 +2030,12 @@
       });
 
       document.getElementById('saveSettingsBtn').addEventListener('click', function() {
+        state.pollinationsKey = document.getElementById('pollinationsKeyInput').value.trim();
         state.groqKey = document.getElementById('groqKeyInput').value.trim();
         state.geminiKey = document.getElementById('geminiKeyInput').value.trim();
         state.customImgUrl = document.getElementById('customImgUrl').value.trim();
         try {
+          localStorage.setItem('dost_pollinations_key', state.pollinationsKey);
           localStorage.setItem('dost_groq_key', state.groqKey);
           localStorage.setItem('dost_gemini_key', state.geminiKey);
           localStorage.setItem('dost_img_url', state.customImgUrl);
